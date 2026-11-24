@@ -1,0 +1,368 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: #FFFFFF;
+  color: #111111;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ENCABEZADO MINIMALISTA (NAVBAR) */
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem 5%;
+  background-color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #EAEAEA;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.brand-logo {
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: 0.22em;
+  text-decoration: none;
+  color: #111111;
+  text-transform: uppercase;
+}
+
+.nav-list {
+  display: flex;
+  list-style: none;
+  gap: 2rem;
+}
+
+.nav-list a {
+  text-decoration: none;
+  color: #555555;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding-bottom: 4px;
+  transition: color 0.2s ease;
+}
+
+.nav-list a:hover,
+.nav-list a[aria-current="page"] {
+  color: #111111;
+  border-bottom: 1.5px solid #111111;
+}
+
+/* BOTÓN HAMBURGUESA (OCULTO EN ESCRITORIO) */
+.menu-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 28px;
+  height: 20px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  z-index: 110;
+}
+
+.menu-toggle span {
+  display: block;
+  width: 100%;
+  height: 2px;
+  background-color: #111111;
+  border-radius: 2px;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.menu-toggle.is-active span:nth-child(1) {
+  transform: translateY(9px) rotate(45deg);
+}
+.menu-toggle.is-active span:nth-child(2) {
+  opacity: 0;
+}
+.menu-toggle.is-active span:nth-child(3) {
+  transform: translateY(-9px) rotate(-45deg);
+}
+
+/* BANNER EDITORIAL Y BARRA DE FILTROS */
+.catalog-main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 2rem 5% 5rem;
+}
+
+.page-header {
+  background-color: #F6F4EF; 
+  border-radius: 18px;
+  padding: 4rem 3.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.page-header h1 {
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: #111111;
+  max-width: 600px;
+  margin-bottom: 1rem;
+}
+
+.page-header p {
+  font-size: 1.05rem;
+  color: #333333;
+  max-width: 550px;
+  line-height: 1.5;
+}
+
+.category-filter {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+}
+
+.category-filter h2 {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #555555;
+}
+
+.filter-tags {
+  display: flex;
+  list-style: none;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.filter-tags .tag {
+  text-decoration: none;
+  color: #111111;
+  background-color: #F4F4F4;
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 0.45rem 1.1rem;
+  border-radius: 9999px;
+  transition: all 0.2s ease;
+}
+
+.filter-tags .tag:hover {
+  background-color: #111111;
+  color: #FFFFFF;
+}
+
+/* CUADRÍCULA DE PRODUCTOS */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 3.5rem 2.25rem;
+  list-style: none;
+}
+
+.product-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.product-media {
+  position: relative;
+  background-color: #F4F4F4;
+  border-radius: 16px;
+  height: 430px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 2rem;
+  margin-bottom: 1.35rem;
+  overflow: hidden;
+  transition: background-color 0.25s ease;
+}
+
+.product-card:hover .product-media {
+  background-color: #ECECEC;
+}
+
+.product-media::before {
+  content: "⧉  Comparar";
+  position: absolute;
+  top: 1.35rem;
+  left: 1.5rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #111111;
+}
+
+.product-media .badge {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.4rem;
+  background-color: #489864; 
+  color: #111111;
+  border: 1px solid #111111;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.3rem 0.9rem;
+  border-radius: 9999px;
+}
+
+.product-media img {
+  max-height: 270px;
+  max-width: 85%;
+  object-fit: contain;
+  mix-blend-mode: multiply; 
+  transition: transform 0.35s ease;
+}
+
+.product-card:hover .product-media img {
+  transform: scale(1.04);
+}
+
+/* INFORMACIÓN DEBAJO DE LA TARJETA */
+.product-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.5rem;
+}
+
+.product-header h3 {
+  font-size: 1.65rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: #111111;
+}
+
+.product-header .platform {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #444444;
+}
+
+.product-header .platform::before {
+  content: "★ 4.9 • ";
+  color: #D49B27;
+  font-weight: 700;
+}
+
+.product-desc {
+  font-size: 0.98rem;
+  color: #222222;
+  line-height: 1.45;
+  max-width: 85%;
+  margin-bottom: 1.1rem;
+}
+
+.product-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 0.5rem;
+}
+
+.product-footer .price {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #111111;
+}
+
+.btn-secondary {
+  text-decoration: none;
+  background-color: #111111;
+  color: #FFFFFF;
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 0.55rem 1.4rem;
+  border-radius: 9999px;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-secondary:hover {
+  background-color: #333333;
+  transform: translateY(-1px);
+}
+
+/* FOOTER MINIMALISTA */
+.site-footer {
+  border-top: 1px solid #EAEAEA;
+  padding: 2.5rem 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+  color: #666666;
+}
+
+.footer-links {
+  display: flex;
+  list-style: none;
+  gap: 1.5rem;
+}
+
+.footer-links a {
+  text-decoration: none;
+  color: #111111;
+}
+
+/* RESPONSIVIDAD Y MENÚ MÓVIL */
+@media (max-width: 850px) {
+  .products-grid {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  .product-media {
+    height: 340px;
+  }
+
+  .page-header {
+    padding: 2.5rem 1.75rem;
+  }
+
+  .site-header {
+    position: relative;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .menu-toggle {
+    display: flex;
+  }
+
+  .main-nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background-color: #FFFFFF;
+    border-bottom: 1px solid #EAEAEA;
+    padding: 1.5rem 6%;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+    z-index: 99;
+  }
+
+  .main-nav.is-open {
+    display: block;
+  }
+
+  .nav-list {
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+}

@@ -1,0 +1,350 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: #FFFFFF;
+  color: #111111;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* BARRA SUPERIOR DE ANUNCIO */
+body::before {
+  content: "¡Ya tenemos los nuevos lanzamientos de videojuegos y consolas!";
+  display: block;
+  background-color: #181818;
+  color: #FFFFFF;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 0.65rem 1rem;
+  letter-spacing: 0.02em;
+}
+
+/* ENCABEZADO / NAVBAR MINIMALISTA */
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem 6%;
+  background-color: #FFFFFF;
+  border-bottom: 1px solid #EFEFEF;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: 0.24em;
+  text-decoration: none;
+  color: #111111;
+  text-transform: uppercase;
+}
+
+.brand-icon {
+  height: 26px;
+  width: auto;
+  flex-shrink: 0;
+}
+
+.nav-list {
+  display: flex;
+  list-style: none;
+  gap: 2.25rem;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-list a {
+  text-decoration: none;
+  color: #555555;
+  font-size: 0.92rem;
+  font-weight: 500;
+  padding-bottom: 4px;
+  transition: color 0.2s ease;
+}
+
+.nav-list a:hover,
+.nav-list a[aria-current="page"] {
+  color: #111111;
+  border-bottom: 1.5px solid #111111;
+}
+
+/* BOTÓN HAMBURGUESA (OCULTO EN ESCRITORIO) */
+.menu-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 28px;
+  height: 20px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  z-index: 110;
+}
+
+.menu-toggle span {
+  display: block;
+  width: 100%;
+  height: 2px;
+  background-color: #111111;
+  border-radius: 2px;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.menu-toggle.is-active span:nth-child(1) {
+  transform: translateY(9px) rotate(45deg);
+}
+.menu-toggle.is-active span:nth-child(2) {
+  opacity: 0;
+}
+.menu-toggle.is-active span:nth-child(3) {
+  transform: translateY(-9px) rotate(-45deg);
+}
+
+/* HERO BANNER DIVIDIDO */
+main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 2.25rem 5% 4rem;
+}
+
+.hero-banner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 20px;
+  overflow: hidden;
+  min-height: 410px;
+  margin-bottom: 4.5rem;
+  background-color: #F6F4EF;
+}
+
+.hero-content {
+  padding: 4rem 3.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.hero-content::before {
+  content: "Colección Gamer 2026";
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #111111;
+  margin-bottom: 0.85rem;
+}
+
+.hero-content h1 {
+  font-size: clamp(2rem, 3.4vw, 2.85rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: #111111;
+  margin-bottom: 1.15rem;
+}
+
+.hero-content p {
+  font-size: 1rem;
+  color: #333333;
+  line-height: 1.55;
+  margin-bottom: 2rem;
+  max-width: 440px;
+}
+
+.btn-primary {
+  display: inline-block;
+  background-color: #111111;
+  color: #FFFFFF;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0.75rem 1.85rem;
+  border-radius: 9999px;
+  border: none;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-primary:hover {
+  background-color: #333333;
+  color: #FFFFFF;
+  transform: translateY(-2px);
+}
+
+/* Lado derecho del banner con franjas y recuadro central para el logo */
+.hero-visual {
+  background: repeating-linear-gradient(
+    90deg,
+    #0d0e0d 0px,
+    #070707 80px,
+    #f7f8f8 80px,
+    #f4f5f4 160px
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+}
+
+.hero-logo-box {
+  width: 78%;
+  height: 78%;
+  background-color: #F6F4EF;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14);
+}
+
+.hero-logo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* SECCIÓN DE PROPUESTA DE VALOR */
+.features-section {
+  margin-bottom: 3rem;
+}
+
+.section-title {
+  font-size: 1.85rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: #111111;
+  margin-bottom: 2rem;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.75rem;
+  list-style: none;
+  padding: 0;
+}
+
+.feature-card {
+  background-color: #F4F4F4;
+  border-radius: 16px;
+  padding: 2.5rem 2rem;
+  transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.feature-card:hover {
+  background-color: #ECECEC;
+  transform: translateY(-3px);
+}
+
+.feature-card h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #111111;
+  margin-bottom: 0.75rem;
+}
+
+.feature-card p {
+  font-size: 0.95rem;
+  color: #4A4A4A;
+  line-height: 1.55;
+}
+
+/* FOOTER OSCURO MINIMALISTA */
+.site-footer {
+  background-color: #2B2B2B;
+  color: #EAEAEA;
+  padding: 4rem 6%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.site-footer p {
+  font-size: 0.9rem;
+  color: #B5B5B5;
+  margin: 0;
+}
+
+.footer-links {
+  display: flex;
+  list-style: none;
+  gap: 2rem;
+  margin: 0;
+  padding: 0;
+}
+
+.footer-links a {
+  text-decoration: none;
+  color: #FFFFFF;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: opacity 0.2s ease;
+}
+
+.footer-links a:hover {
+  opacity: 0.7;
+}
+
+/* RESPONSIVIDAD Y MENÚ MÓVIL */
+@media (max-width: 900px) {
+  .hero-banner {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-visual {
+    min-height: 280px;
+    padding: 2rem;
+  }
+
+  .features-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 850px) {
+  .site-header {
+    position: relative;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .menu-toggle {
+    display: flex;
+  }
+
+  .main-nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background-color: #FFFFFF;
+    border-bottom: 1px solid #EAEAEA;
+    padding: 1.5rem 6%;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+    z-index: 99;
+  }
+
+  .main-nav.is-open {
+    display: block;
+  }
+
+  .nav-list {
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+}
