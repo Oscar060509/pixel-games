@@ -1,3 +1,5 @@
+const SUPABASE_URL = "https://dkkcvukaeufergiaqnef.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_vs0NRQOIKRcDQQ64OViheQ_djYLOKVU";
 document.addEventListener("DOMContentLoaded", () => {
   /* ==========================================================================
      1. MENÚ HAMBURGUESA INTERACTIVO PARA MÓVILES
