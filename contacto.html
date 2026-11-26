@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cotizaciones y Apartados | Pixel Games</title>
+  <title>Compra un articulo :D|Pixel Games</title>
   <link rel="stylesheet" href="contacto.css">
 </head>
 <body>
@@ -21,21 +21,15 @@
       <ul class="nav-list">
         <li><a href="index.html">Inicio</a></li>
         <li><a href="productos.html">Catálogo</a></li>
-        <li><a href="contacto.html" aria-current="page">Cotizaciones y Apartados</a></li>
+        <li><a href="metodo-pago.html">Formulario de Compra</a></li>
       </ul>
     </nav>
   </header>
 
-  <!-- ... resto de contacto.html sin cambios ... -->
-
-  <script src="main.js" defer></script>
-</body>
-</html>
-
   <main class="contact-main">
     <header class="page-header">
-      <h1>Solicitud de Cotización o Apartado</h1>
-      <p>Completa el formulario para apartar o comprar un producto del catálogo.</p>
+      <h1>Solicitud de Compra</h1>
+      <p>Completa el formulario para comprar uno o varios productos del catálogo.</p>
     </header>
 
     <section class="form-section" aria-labelledby="form-heading">
@@ -46,7 +40,7 @@
           <legend>Datos del Cliente</legend>
           
           <label for="nombre">Nombre completo *</label>
-          <input type="text" id="nombre" name="nombre" placeholder="Ej. Oscar Rojas" required minlength="3" maxlength="80">
+          <input type="text" id="nombre" name="nombre" placeholder="Ej. Sergio Perez Perez" required minlength="3" maxlength="80">
 
           <label for="correo">Correo electrónico *</label>
           <input type="email" id="correo" name="correo" placeholder="correo@ejemplo.com" required>
@@ -58,13 +52,49 @@
         <fieldset>
           <legend>Detalles de la Solicitud</legend>
 
-          <label for="tipo_solicitud">Tipo de trámite *</label>
-          <select id="tipo_solicitud" name="tipo_solicitud" required>
-            <option value="" disabled selected>Selecciona una opción...</option>
-            <option value="apartado">Apartar un producto del catalogo</option>
-            <option value="preventa">Preordenar juego</option>
-            <option value="cotizacion">Cotización de juego o consola especial</option>
-          </select>
+          <!-- SELECTOR DE UNO O VARIOS ARTÍCULOS DE LA TIENDA -->
+          <label for="articulos">Artículo(s) de nuestra tienda *</label>
+          <div id="articulos" class="articles-selector" role="group" aria-labelledby="articulos">
+            <label class="article-option">
+              <input type="checkbox" name="articulos[]" value="Elden Ring: Shadow of the Erdtree (PS5)" data-price="1499">
+              <span class="article-info">
+                <strong>Elden Ring: Shadow of the Erdtree</strong>
+                <small>PlayStation 5</small>
+              </span>
+              <span class="article-price">$1,499</span>
+            </label>
+
+            <label class="article-option">
+              <input type="checkbox" name="articulos[]" value="Nintendo Switch Modelo OLED" data-price="6899">
+              <span class="article-info">
+                <strong>Nintendo Switch Modelo OLED</strong>
+                <small>Consola</small>
+              </span>
+              <span class="article-price">$6,899</span>
+            </label>
+
+            <label class="article-option">
+              <input type="checkbox" name="articulos[]" value="Control DualSense Edición Especial" data-price="1799">
+              <span class="article-info">
+                <strong>Control DualSense Edición Especial</strong>
+                <small>PlayStation 5 / PC</small>
+              </span>
+              <span class="article-price">$1,799</span>
+            </label>
+
+            <label class="article-option">
+              <input type="checkbox" name="articulos[]" value="Estatua Coleccionable Link (25 cm)" data-price="2150">
+              <span class="article-info">
+                <strong>Estatua Coleccionable Link (25 cm)</strong>
+                <small>Merchandising Oficial</small>
+              </span>
+              <span class="article-price">$2,150</span>
+            </label>
+
+            <div class="articles-total" id="articles-total">
+              Total estimado: <strong>$0.00 MXN</strong>
+            </div>
+          </div>
 
           <label for="plataforma">Plataforma de interés *</label>
           <select id="plataforma" name="plataforma" required>
@@ -78,14 +108,14 @@
           <label for="metodo_entrega">Modalidad de entrega *</label>
           <select id="metodo_entrega" name="metodo_entrega" required>
             <option value="tienda">Recoger en tienda física</option>
-            <option value="local">Entrega local a domicilio(Ingreselo en detalles)</option>
+            <option value="local">Entrega local a domicilio (Ingréselo en detalles)</option>
           </select>
 
-          <label for="comentarios">Producto(s) y detalles adicionales *</label>
-          <textarea id="comentarios" name="comentarios" rows="5" placeholder="Escribe el nombre del videojuego, consola o edición que deseas apartar o cotizar..." required minlength="10" maxlength="500"></textarea>
+          <label for="comentarios">Detalles adicionales o dirección de entrega *</label>
+          <textarea id="comentarios" name="comentarios" rows="4" placeholder="Pon la dirección en caso de entrega a domicilio." required minlength="10" maxlength="500"></textarea>
         </fieldset>
 
-        <button type="submit" class="btn-primary">Enviar Solicitud</button>
+        <button type="submit" class="btn-primary">Confirmar Compra</button>
       </form>
     </section>
   </main>
@@ -100,5 +130,6 @@
     </nav>
   </footer>
 
+  <script src="main.js" defer></script>
 </body>
 </html>
