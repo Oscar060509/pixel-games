@@ -326,3 +326,48 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 });
+
+// =======================================================
+// TEMPORIZADOR DE PAGO OXXO (CUENTA REGRESIVA EN VIVO)
+// =======================================================
+document.addEventListener("DOMContentLoaded", () => {
+  const timerEl = document.getElementById("oxxo-timer");
+  if (!timerEl) return;
+
+  // 67 horas, 59 minutos y 50 segundos expresados en segundos totales
+  const DURACION_SEGUNDOS = (67 * 3600) + (59 * 60) + 50;
+  const STORAGE_KEY = "pixel_games_oxxo_deadline";
+
+  let fechaLimite = localStorage.getItem(STORAGE_KEY);
+  if (!fechaLimite || Number(fechaLimite) <= Date.now()) {
+    fechaLimite = Date.now() + DURACION_SEGUNDOS * 1000;
+    localStorage.setItem(STORAGE_KEY, fechaLimite);
+  } else {
+    fechaLimite = Number(fechaLimite);
+  }
+
+  function actualizarReloj() {
+    const restanteMs = fechaLimite - Date.now();
+
+    if (restanteMs <= 0) {
+      timerEl.textContent = "00:00:00";
+      const submitBtn = document.querySelector(".quote-form .btn-primary");
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Tiempo de pago expirado";
+      }
+      clearInterval(intervalo);
+      return;
+    }
+
+    const totalSegundos = Math.floor(restanteMs / 1000);
+    const horas = String(Math.floor(totalSegundos / 3600)).padStart(2, "0");
+    const minutos = String(Math.floor((totalSegundos % 3600) / 60)).padStart(2, "0");
+    const segundos = String(totalSegundos % 60).padStart(2, "0");
+
+    timerEl.textContent = `${horas}:${minutos}:${segundos}`;
+  }
+
+  actualizarReloj();
+  const intervalo = setInterval(actualizarReloj, 1000);
+});
