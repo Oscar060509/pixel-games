@@ -1,5 +1,6 @@
 const SUPABASE_URL = "https://dkkcvukaeufergiaqnef.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_vs0NRQOIKRcDQQ64OViheQ_djYLOKVU";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRra2N2dWthZXVmZXJnaWFxbmVmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MjY4MDgsImV4cCI6MjExMTMwMjgwOH0.6B8LNvNnPOmcxiA7l3BVAshefK4qVe2CJH_U5baL4zI";
+
 document.addEventListener("DOMContentLoaded", () => {
   /* ==========================================================================
      1. MENÚ HAMBURGUESA INTERACTIVO PARA MÓVILES
@@ -33,14 +34,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const generateOxxoTicket = () => {
     if (!oxxoBarcodeEl || !oxxoReferenceEl) return;
 
-    // Generar serie de 16 números aleatorios (empezando con 3600 como referencia OXXO)
-    let reference = "3600";
-    for (let i = 0; i < 12; i++) {
+    let reference = String(Math.floor(Math.random() * 9) + 1);
+    for (let i = 1; i < 16; i++) {
       reference += Math.floor(Math.random() * 10);
     }
     oxxoReferenceEl.textContent = reference;
 
-    // Generar barras aleatorias
     oxxoBarcodeEl.innerHTML = "";
     const widths = [2, 3, 5, 7];
     for (let i = 0; i < 56; i++) {
@@ -55,7 +54,7 @@ document.addEventListener("DOMContentLoaded", () => {
   generateOxxoTicket();
 
   /* ==========================================================================
-     3. VALIDACIÓN DE FORMULARIOS (TARJETA Y OXXO)
+     3. VALIDACIÓN DE FORMULARIOS Y ENVÍO A BASE DE DATOS SQL (SUPABASE)
      ========================================================================== */
   const quoteForm = document.querySelector(".quote-form");
 
@@ -66,15 +65,17 @@ document.addEventListener("DOMContentLoaded", () => {
     const articleCheckboxes = document.querySelectorAll('input[name="articulos[]"]');
     const articlesTotalEl = document.getElementById("articles-total");
     const oxxoOrderTotalEl = document.getElementById("oxxo-order-total");
+    const submitBtn = quoteForm.querySelector('button[type="submit"]');
 
-    // Calcular total en vivo
+    let currentTotal = 0;
+
     const updateArticlesTotal = () => {
-      let total = 0;
+      currentTotal = 0;
       articleCheckboxes.forEach((cb) => {
-        if (cb.checked) total += Number(cb.dataset.price || 0);
+        if (cb.checked) currentTotal += Number(cb.dataset.price || 0);
       });
 
-      const formatted = total.toLocaleString("es-MX", {
+      const formatted = currentTotal.toLocaleString("es-MX", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       });
@@ -87,7 +88,6 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     };
 
-    // Formateo automático de tarjeta (espacios cada 4 dígitos y barra en MM/AA)
     const cardNumberInput = document.getElementById("numero_tarjeta");
     if (cardNumberInput) {
       cardNumberInput.addEventListener("input", (e) => {
@@ -104,7 +104,6 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
-    // Reglas de validación (solo para los campos que existen en la página actual)
     const fields = {
       nombre: {
         el: document.getElementById("nombre"),
@@ -219,6 +218,7 @@ document.addEventListener("DOMContentLoaded", () => {
     articleCheckboxes.forEach((cb) => {
       cb.addEventListener("change", () => {
         updateArticlesTotal();
+        generateOxxoTicket();
         if (articlesContainer) setFieldError(articlesContainer, fields.articulos.validate());
       });
     });
@@ -231,7 +231,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
 
-    quoteForm.addEventListener("submit", (e) => {
+    quoteForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       let isFormValid = true;
       let firstInvalidField = null;
@@ -255,20 +255,74 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       const clientName = fields.nombre.el.value.trim();
-      formAlert.className = "form-alert form-alert--success";
-      formAlert.textContent = oxxoReferenceEl
-        ? `¡Orden OXXO generada para ${clientName}! Presenta el código de barras (${oxxoReferenceEl.textContent}) en caja para completar tu compra.`
-        : `¡Pago con tarjeta aprobado, ${clientName}! Tu compra en Pixel Games ha sido confirmada.`;
-      formAlert.style.display = "block";
+      const selectedItems = Array.from(articleCheckboxes)
+        .filter((cb) => cb.checked)
+        .map((cb) => cb.value)
+        .join(", ");
 
-      quoteForm.reset();
-      updateArticlesTotal();
-      generateOxxoTicket();
-      Object.values(fields).forEach(({ el }) => {
-        if (el) el.classList.remove("input-valid", "input-error");
-      });
+      const isOxxo = Boolean(oxxoReferenceEl);
+      const rawCard = cardNumberInput ? cardNumberInput.value.replace(/\s+/g, "") : "";
 
-      formAlert.scrollIntoView({ behavior: "smooth", block: "center" });
+      const payload = {
+        cliente_nombre: clientName,
+        correo: fields.correo.el.value.trim(),
+        telefono: fields.telefono.el.value.replace(/\s+/g, ""),
+        articulos: selectedItems,
+        plataforma: fields.plataforma.el.value,
+        metodo_entrega: fields.metodo_entrega.el.value,
+        comentarios: fields.comentarios.el.value.trim(),
+        metodo_pago: isOxxo ? "OXXO" : "Tarjeta",
+        referencia_oxxo: isOxxo ? oxxoReferenceEl.textContent : null,
+        ultimos_digitos_tarjeta: !isOxxo && rawCard ? rawCard.slice(-4) : null,
+        total: currentTotal,
+      };
+
+      const originalBtnText = submitBtn ? submitBtn.textContent : "";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Guardando pedido...";
+      }
+
+      try {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/ordenes`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+            Prefer: "return=minimal",
+          },
+          body: JSON.stringify(payload),
+        });
+
+        if (!response.ok) {
+          throw new Error(`Error HTTP ${response.status}`);
+        }
+
+        formAlert.className = "form-alert form-alert--success";
+        formAlert.textContent = isOxxo
+          ? `¡Orden OXXO guardada en base de datos para ${clientName}! Presenta el código de barras (${oxxoReferenceEl.textContent}) en caja.`
+          : `¡Pago con tarjeta aprobado y registrado, ${clientName}! Tu compra en Pixel Games ha sido confirmada.`;
+        formAlert.style.display = "block";
+
+        quoteForm.reset();
+        updateArticlesTotal();
+        generateOxxoTicket();
+        Object.values(fields).forEach(({ el }) => {
+          if (el) el.classList.remove("input-valid", "input-error");
+        });
+      } catch (error) {
+        console.error("Error al guardar en Supabase:", error);
+        formAlert.className = "form-alert form-alert--error";
+        formAlert.textContent = "Hubo un problema al conectar con la base de datos. Revisa la consola (F12).";
+        formAlert.style.display = "block";
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+        }
+        formAlert.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
     });
   }
 });
