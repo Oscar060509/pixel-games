@@ -68,7 +68,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (Object.prototype.hasOwnProperty.call(liveStockMap, target)) {
       return liveStockMap[target];
     }
-    // Coincidencia flexible (ej. "(PS5)")
     const matchedKey = Object.keys(liveStockMap).find(
       (k) => target.includes(k) || k.includes(target)
     );
@@ -518,6 +517,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!data.isOxxo) {
       document.getElementById("receipt-payment-detail").textContent = data.paymentDetailText;
+    } else {
+      const goConfirmBtn = document.getElementById("btn-go-confirm-oxxo");
+      if (goConfirmBtn) {
+        goConfirmBtn.href = `confirmar-pago.html?folio=${data.folio.replace("#", "")}`;
+      }
     }
 
     document.getElementById("receipt-total").textContent = data.totalFormatted;
@@ -787,6 +791,19 @@ document.addEventListener("DOMContentLoaded", () => {
           if (!response.ok) throw new Error(`Error HTTP ${response.status}`);
         }
 
+        const generatedFolio = `PG-${String(orderId).padStart(4, "0")}`;
+
+        // Guardar el folio oficial en la columna folio de Supabase
+        await fetch(`${SUPABASE_URL}/rest/v1/ordenes?id=eq.${orderId}`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          },
+          body: JSON.stringify({ folio: generatedFolio }),
+        });
+
         const nowStr = new Date().toLocaleString("es-MX", {
           dateStyle: "medium",
           timeStyle: "short",
@@ -794,8 +811,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         formAlert.className = "form-alert form-alert--success";
         formAlert.textContent = isOxxo
-          ? `¡Orden OXXO #${orderId} generada para ${clientName}! Tu ticket con código de barras está listo abajo.`
-          : `¡Pago con tarjeta aprobado (Orden #${orderId}), ${clientName}! Tu comprobante está listo abajo.`;
+          ? `¡Orden OXXO #${generatedFolio} generada para ${clientName}! Tu ticket con código de barras está listo abajo.`
+          : `¡Pago con tarjeta aprobado (Folio #${generatedFolio}), ${clientName}! Tu comprobante está listo abajo.`;
         formAlert.style.display = "block";
 
         if (isOxxo) {
@@ -807,7 +824,7 @@ document.addEventListener("DOMContentLoaded", () => {
           isOxxo: isOxxo,
           rawReference: generatedRef,
           statusText: isOxxo ? "PENDIENTE DE PAGO OXXO" : "PAGO APROBADO",
-          folio: `#PG-${String(orderId).padStart(4, "0")}`,
+          folio: `#${generatedFolio}`,
           date: nowStr,
           client: clientName,
           email: clientEmail,

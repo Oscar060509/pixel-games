@@ -46,7 +46,7 @@
         <li><a href="index.html">Inicio</a></li>
         <li><a href="productos.html">Catálogo</a></li>
         <li><a href="metodo-pago.html">Formulario de Compra</a></li>
-        <li><a href="confirmar-pago.html" aria-current="page">Subir Comprobante OXXO</a></li>
+        <li><a href="confirmar-pago.html" aria-current="page">Confirmar Pago OXXO</a></li>
       </ul>
     </nav>
   </header>
@@ -54,7 +54,7 @@
   <main class="contact-main">
     <header class="page-header">
       <h1>Confirmar Pago en OXXO</h1>
-      <p>Ingresa tu referencia de 16 dígitos y adjunta la foto de tu ticket o captura de pago para validar tu orden.</p>
+      <p>Ingresa tu Folio de pedido o tu referencia de 16 dígitos y adjunta la foto de tu ticket o captura de pago.</p>
     </header>
 
     <section class="form-section">
@@ -63,9 +63,9 @@
 
         <fieldset>
           <legend>1. Localizar tu Pedido OXXO</legend>
-          <label for="ref-search-input">Referencia OXXO (16 dígitos) *</label>
+          <label for="ref-search-input">Folio de Pedido (ej. PG-0018) o Referencia OXXO (16 dígitos) *</label>
           <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
-            <input type="text" id="ref-search-input" placeholder="Ej. 4289037464971808" maxlength="16" inputmode="numeric" style="flex:1; margin-bottom:0;" required>
+            <input type="text" id="ref-search-input" placeholder="Ej. PG-0018 o 4289037464971808" maxlength="20" style="flex:1; margin-bottom:0;" required>
             <button type="button" id="btn-find-order" class="btn-primary" style="width:auto; padding:0.8rem 1.4rem;">Buscar Orden</button>
           </div>
 
@@ -143,9 +143,11 @@
       });
 
     btnFind.addEventListener("click", async () => {
-      const ref = refInput.value.replace(/\D/g, "");
-      if (ref.length !== 16) {
-        showAlert("Ingresa los 16 dígitos exactos de tu referencia OXXO.", true);
+      const rawValue = refInput.value.trim().toUpperCase().replace(/^#/, "");
+      const digitsOnly = rawValue.replace(/\D/g, "");
+
+      if (!rawValue) {
+        showAlert("Ingresa tu Folio de pedido (ej. PG-0018) o tu Referencia OXXO de 16 dígitos.", true);
         return;
       }
 
@@ -154,10 +156,22 @@
       btnFind.textContent = "Buscando...";
 
       try {
-        const res = await fetch(
-          `${SUPABASE_URL}/rest/v1/ordenes?referencia_oxxo=eq.${ref}&select=*`,
-          { headers }
-        );
+        let queryUrl = "";
+        if (digitsOnly.length === 16) {
+          queryUrl = `${SUPABASE_URL}/rest/v1/ordenes?referencia_oxxo=eq.${digitsOnly}&select=*`;
+        } else if (digitsOnly.length > 0) {
+          const cleanFolio = rawValue.startsWith("PG-")
+            ? rawValue
+            : `PG-${digitsOnly.padStart(4, "0")}`;
+          queryUrl = `${SUPABASE_URL}/rest/v1/ordenes?folio=eq.${cleanFolio}&select=*`;
+        } else {
+          showAlert("Formato no válido. Escribe PG-0018 o los 16 dígitos de OXXO.", true);
+          btnFind.disabled = false;
+          btnFind.textContent = "Buscar Orden";
+          return;
+        }
+
+        const res = await fetch(queryUrl, { headers });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
         const rows = await res.json();
@@ -165,14 +179,16 @@
           foundBox.style.display = "none";
           uploadFieldset.style.display = "none";
           currentOrder = null;
-          showAlert("No se encontró ninguna orden con esa referencia OXXO.", true);
+          showAlert("No se encontró ninguna orden con ese Folio o Referencia OXXO.", true);
           return;
         }
 
         currentOrder = rows[0];
+        const displayFolio = currentOrder.folio || `PG-${String(currentOrder.id).padStart(4, "0")}`;
         const isPaid = currentOrder.estado === "Pagado";
+
         foundBox.innerHTML = `
-          <strong>Folio:</strong> #PG-${String(currentOrder.id).padStart(4, "0")}<br>
+          <strong>Folio:</strong> #${displayFolio}<br>
           <strong>Cliente:</strong> ${currentOrder.cliente_nombre}<br>
           <strong>Artículos:</strong> ${currentOrder.articulos}<br>
           <strong>Total a liquidar:</strong> $${Number(currentOrder.total).toLocaleString("es-MX", { minimumFractionDigits: 2 })} MXN<br>
@@ -210,7 +226,7 @@
     verifyForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentOrder) {
-        showAlert("Primero busca tu orden con la referencia de 16 dígitos.", true);
+        showAlert("Primero busca tu orden con su Folio o Referencia OXXO.", true);
         return;
       }
       if (!compressedBase64) {
@@ -236,8 +252,9 @@
 
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
+        const displayFolio = currentOrder.folio || `PG-${String(currentOrder.id).padStart(4, "0")}`;
         showAlert(
-          `¡Comprobante enviado correctamente para la orden #PG-${String(currentOrder.id).padStart(4, "0")}! El administrador revisará tu captura para confirmar tu pago.`,
+          `¡Comprobante enviado correctamente para la orden #${displayFolio}! El administrador revisará tu captura para confirmar tu pago.`,
           false
         );
         verifyForm.reset();
@@ -254,6 +271,14 @@
         btnSendProof.textContent = "Enviar Comprobante al Administrador";
       }
     });
+
+    // Autocompletar si viene con ?ref=... o ?folio=... desde el ticket OXXO
+    const urlParams = new URLSearchParams(window.location.search);
+    const autoQuery = urlParams.get("folio") || urlParams.get("ref");
+    if (autoQuery) {
+      refInput.value = autoQuery;
+      btnFind.click();
+    }
   </script>
 </body>
 </html>
