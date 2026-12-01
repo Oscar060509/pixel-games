@@ -552,3 +552,40 @@ button.btn-secondary {
   background-color: #999999;
   pointer-events: none;
 }
+
+/* =======================================================
+   ETIQUETA DE STOCK DINÁMICO EN VIVO
+   ======================================================= */
+.stock-pill {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  margin-bottom: 0.85rem;
+}
+
+.stock-pill--ok {
+  background-color: #EAF6EE;
+  color: #1D5B36;
+  border: 1px solid #B7E1C6;
+}
+
+.stock-pill--low {
+  background-color: #FFF4E5;
+  color: #B25E09;
+  border: 1px solid #FFD599;
+}
+
+.stock-pill--out {
+  background-color: #FDECEC;
+  color: #9E1C1C;
+  border: 1px solid #F5C2C2;
+}
+
+button.btn-secondary:disabled {
+  background-color: #B0B0B0;
+  color: #FFFFFF;
+  cursor: not-allowed;
+  transform: none;
+}

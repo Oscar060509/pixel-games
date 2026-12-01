@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Administrador | Pixel Games</title>
+  <link rel="stylesheet" href="admin.css">
+  <style>
+    .proofs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.25rem;
+    }
+    .proof-card {
+      border: 1px solid #E2E2E2;
+      border-radius: 14px;
+      overflow: hidden;
+      background-color: #FAFAFA;
+      display: flex;
+      flex-direction: column;
+    }
+    .proof-thumb {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      background-color: #EAEAEA;
+      cursor: zoom-in;
+      border-bottom: 1px solid #E2E2E2;
+    }
+    .proof-body {
+      padding: 1rem 1.15rem;
+      font-size: 0.85rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .proof-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .img-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .img-modal img {
+      max-width: 92vw;
+      max-height: 88vh;
+      border-radius: 12px;
+      background: #FFFFFF;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <a href="index.html" class="brand-logo">PIXEL GAMES <span class="admin-tag">ADMIN</span></a>
+
+    <nav class="main-nav" aria-label="Navegación">
+      <ul class="nav-list">
+        <li><a href="index.html">Ver Tienda</a></li>
+        <li><a href="productos.html">Catálogo en Vivo</a></li>
+        <li><a href="confirmar-pago.html">Portal Subir Ticket</a></li>
+        <li><button type="button" id="btn-logout" class="btn-logout" hidden>Cerrar Sesión</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- PANTALLA DE ACCESO (LOGIN) -->
+  <main id="admin-login-screen" class="login-wrapper">
+    <section class="login-card">
+      <h1>Acceso Administrativo</h1>
+      <p>Ingresa la contraseña maestra para gestionar pedidos e inventario de Pixel Games.</p>
+      <form id="admin-login-form">
+        <label for="admin-pass">Contraseña de administrador</label>
+        <input type="password" id="admin-pass" placeholder="••••••••" required>
+        <p id="login-error" class="login-error" hidden>Contraseña incorrecta. Intenta de nuevo.</p>
+        <button type="submit" class="btn-primary">Entrar al Panel</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- DASHBOARD ADMINISTRATIVO -->
+  <main id="admin-dashboard" class="dashboard-main" hidden>
+    <div class="dashboard-topbar">
+      <div>
+        <h1>Panel de Control — Pixel Games</h1>
+        <p>Gestión en tiempo real de ventas, comprobantes OXXO y existencias en almacén.</p>
+      </div>
+      <button type="button" id="btn-refresh-all" class="btn-outline">↻ Actualizar Datos</button>
+    </div>
+
+    <!-- TARJETAS DE MÉTRICAS (KPIs) -->
+    <section class="kpi-grid" aria-label="Resumen general">
+      <article class="kpi-card">
+        <span class="kpi-label">Ingresos Totales</span>
+        <strong class="kpi-value" id="kpi-revenue">$0.00 MXN</strong>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Pedidos Registrados</span>
+        <strong class="kpi-value" id="kpi-orders">0</strong>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Pendientes / En Revisión</span>
+        <strong class="kpi-value kpi-warn" id="kpi-pending">0</strong>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Stock Total en Tienda</span>
+        <strong class="kpi-value" id="kpi-stock">0 uds.</strong>
+      </article>
+    </section>
+
+    <!-- SECCIÓN ESPECIAL: COMPROBANTES OXXO RECIBIDOS -->
+    <section class="panel-section">
+      <div class="section-header">
+        <h2>📸 Comprobantes OXXO Recibidos para Revisión</h2>
+        <span class="section-hint">Haz clic en cualquier captura para ampliarla y aprobar el pago.</span>
+      </div>
+      <div id="proofs-grid" class="proofs-grid">
+        <p class="loading-cell">Buscando comprobantes adjuntos...</p>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: GESTIÓN DE INVENTARIO -->
+    <section class="panel-section">
+      <div class="section-header">
+        <h2>Inventario de Productos (Stock en Vivo)</h2>
+        <span class="section-hint">Los cambios aquí se reflejan al instante en el Catálogo público.</span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Producto</th>
+              <th>Categoría</th>
+              <th>Precio (MXN)</th>
+              <th>Stock Actual</th>
+              <th>Acciones Rápidas</th>
+            </tr>
+          </thead>
+          <tbody id="inventory-tbody">
+            <tr><td colspan="6" class="loading-cell">Cargando inventario desde Supabase...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: HISTORIAL DE ÓRDENES Y PAGOS -->
+    <section class="panel-section">
+      <div class="section-header">
+        <h2>Órdenes de Compra Recibidas</h2>
+        <div class="filter-pills">
+          <button type="button" class="pill is-active" data-order-filter="todos">Todas</button>
+          <button type="button" class="pill" data-order-filter="OXXO">OXXO</button>
+          <button type="button" class="pill" data-order-filter="Tarjeta">Tarjeta</button>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Folio</th>
+              <th>Cliente</th>
+              <th>Artículos</th>
+              <th>Método / Referencia</th>
+              <th>Total</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="orders-tbody">
+            <tr><td colspan="7" class="loading-cell">Cargando órdenes desde Supabase...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- VISOR MODAL PARA AMPLIAR LA CAPTURA DEL TICKET -->
+  <div id="img-lightbox" class="img-modal" hidden>
+    <img id="img-lightbox-target" src="" alt="Comprobante ampliado">
+  </div>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 Pixel Games — Sistema Administrativo Interno.</p>
+  </footer>
+
+  <script src="admin.js" defer></script>
+</body>
+</html>

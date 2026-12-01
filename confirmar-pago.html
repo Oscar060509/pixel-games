@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confirmar Pago OXXO | Pixel Games</title>
+  <link rel="stylesheet" href="pago-oxxo.css">
+  <style>
+    .upload-box {
+      display: block;
+      border: 2px dashed #CCCCCC;
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+      background-color: #FAFAFA;
+      margin: 0.75rem 0 1.25rem;
+      cursor: pointer;
+    }
+    .upload-box:hover {
+      border-color: #111111;
+    }
+    .preview-img {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 10px;
+      margin: 1rem auto 0;
+      border: 1px solid #DDDDDD;
+      display: none;
+    }
+    .order-found-card {
+      background-color: #F7F7F7;
+      border: 1px solid #E0E0E0;
+      border-radius: 12px;
+      padding: 1.15rem;
+      margin: 1rem 0 0.5rem;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <a href="index.html" class="brand-logo">PIXEL GAMES</a>
+    <nav class="main-nav" aria-label="Navegación principal">
+      <ul class="nav-list">
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="productos.html">Catálogo</a></li>
+        <li><a href="metodo-pago.html">Formulario de Compra</a></li>
+        <li><a href="confirmar-pago.html" aria-current="page">Subir Comprobante OXXO</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="contact-main">
+    <header class="page-header">
+      <h1>Confirmar Pago en OXXO</h1>
+      <p>Ingresa tu referencia de 16 dígitos y adjunta la foto de tu ticket o captura de pago para validar tu orden.</p>
+    </header>
+
+    <section class="form-section">
+      <form id="verify-oxxo-form" class="quote-form">
+        <div id="verify-alert" class="form-alert" role="alert" style="display:none;"></div>
+
+        <fieldset>
+          <legend>1. Localizar tu Pedido OXXO</legend>
+          <label for="ref-search-input">Referencia OXXO (16 dígitos) *</label>
+          <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+            <input type="text" id="ref-search-input" placeholder="Ej. 4289037464971808" maxlength="16" inputmode="numeric" style="flex:1; margin-bottom:0;" required>
+            <button type="button" id="btn-find-order" class="btn-primary" style="width:auto; padding:0.8rem 1.4rem;">Buscar Orden</button>
+          </div>
+
+          <div id="found-order-box" class="order-found-card" style="display:none;"></div>
+        </fieldset>
+
+        <fieldset id="upload-fieldset" style="display:none;">
+          <legend>2. Adjuntar Foto del Ticket o Captura</legend>
+          <label for="ticket-photo-input" class="upload-box">
+            <strong>Haz clic aquí para seleccionar la imagen de tu comprobante</strong><br>
+            <small style="color:#666;">Formatos aceptados: JPG, PNG o WEBP</small>
+            <input type="file" id="ticket-photo-input" accept="image/*" style="display:none;">
+            <img id="ticket-preview-img" class="preview-img" alt="Vista previa del comprobante">
+          </label>
+
+          <button type="submit" id="btn-send-proof" class="btn-primary">Enviar Comprobante al Administrador</button>
+        </fieldset>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 Pixel Games. Todos los derechos reservados.</p>
+  </footer>
+
+  <script>
+    const SUPABASE_URL = "https://dkkcvukaeufergiaqnef.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRra2N2dWthZXVmZXJnaWFxbmVmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MjY4MDgsImV4cCI6MjExMTMwMjgwOH0.6B8LNvNnPOmcxiA7l3BVAshefK4qVe2CJH_U5baL4zI";
+
+    const headers = {
+      "Content-Type": "application/json",
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+    };
+
+    const refInput = document.getElementById("ref-search-input");
+    const btnFind = document.getElementById("btn-find-order");
+    const foundBox = document.getElementById("found-order-box");
+    const uploadFieldset = document.getElementById("upload-fieldset");
+    const fileInput = document.getElementById("ticket-photo-input");
+    const previewImg = document.getElementById("ticket-preview-img");
+    const alertBox = document.getElementById("verify-alert");
+    const verifyForm = document.getElementById("verify-oxxo-form");
+    const btnSendProof = document.getElementById("btn-send-proof");
+
+    let currentOrder = null;
+    let compressedBase64 = "";
+
+    const showAlert = (msg, isError = false) => {
+      alertBox.className = isError ? "form-alert form-alert--error" : "form-alert form-alert--success";
+      alertBox.textContent = msg;
+      alertBox.style.display = "block";
+    };
+
+    const compressImageToBase64 = (file) =>
+      new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const maxWidth = 850;
+            const scale = Math.min(1, maxWidth / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.78));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+    btnFind.addEventListener("click", async () => {
+      const ref = refInput.value.replace(/\D/g, "");
+      if (ref.length !== 16) {
+        showAlert("Ingresa los 16 dígitos exactos de tu referencia OXXO.", true);
+        return;
+      }
+
+      alertBox.style.display = "none";
+      btnFind.disabled = true;
+      btnFind.textContent = "Buscando...";
+
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/ordenes?referencia_oxxo=eq.${ref}&select=*`,
+          { headers }
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const rows = await res.json();
+        if (!rows || rows.length === 0) {
+          foundBox.style.display = "none";
+          uploadFieldset.style.display = "none";
+          currentOrder = null;
+          showAlert("No se encontró ninguna orden con esa referencia OXXO.", true);
+          return;
+        }
+
+        currentOrder = rows[0];
+        const isPaid = currentOrder.estado === "Pagado";
+        foundBox.innerHTML = `
+          <strong>Folio:</strong> #PG-${String(currentOrder.id).padStart(4, "0")}<br>
+          <strong>Cliente:</strong> ${currentOrder.cliente_nombre}<br>
+          <strong>Artículos:</strong> ${currentOrder.articulos}<br>
+          <strong>Total a liquidar:</strong> $${Number(currentOrder.total).toLocaleString("es-MX", { minimumFractionDigits: 2 })} MXN<br>
+          <strong>Estado actual:</strong> ${isPaid ? "✅ Pagado y confirmado" : "⏳ Pendiente de validación"}
+        `;
+        foundBox.style.display = "block";
+        uploadFieldset.style.display = isPaid ? "none" : "block";
+
+        if (isPaid) {
+          showAlert("Esta orden ya fue marcada como Pagada por el administrador.", false);
+        }
+      } catch (err) {
+        console.error(err);
+        showAlert("Error al consultar la orden en Supabase.", true);
+      } finally {
+        btnFind.disabled = false;
+        btnFind.textContent = "Buscar Orden";
+      }
+    });
+
+    fileInput.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      try {
+        compressedBase64 = await compressImageToBase64(file);
+        previewImg.src = compressedBase64;
+        previewImg.style.display = "block";
+      } catch (err) {
+        console.error(err);
+        showAlert("No se pudo procesar la imagen seleccionada.", true);
+      }
+    });
+
+    verifyForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentOrder) {
+        showAlert("Primero busca tu orden con la referencia de 16 dígitos.", true);
+        return;
+      }
+      if (!compressedBase64) {
+        showAlert("Selecciona la foto o captura de pantalla de tu comprobante.", true);
+        return;
+      }
+
+      btnSendProof.disabled = true;
+      btnSendProof.textContent = "Subiendo comprobante...";
+
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/ordenes?id=eq.${currentOrder.id}`,
+          {
+            method: "PATCH",
+            headers,
+            body: JSON.stringify({
+              comprobante_img: compressedBase64,
+              estado: "En revisión",
+            }),
+          }
+        );
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        showAlert(
+          `¡Comprobante enviado correctamente para la orden #PG-${String(currentOrder.id).padStart(4, "0")}! El administrador revisará tu captura para confirmar tu pago.`,
+          false
+        );
+        verifyForm.reset();
+        previewImg.style.display = "none";
+        uploadFieldset.style.display = "none";
+        foundBox.style.display = "none";
+        compressedBase64 = "";
+        currentOrder = null;
+      } catch (err) {
+        console.error(err);
+        showAlert("Error al enviar la captura. Intenta nuevamente.", true);
+      } finally {
+        btnSendProof.disabled = false;
+        btnSendProof.textContent = "Enviar Comprobante al Administrador";
+      }
+    });
+  </script>
+</body>
+</html>

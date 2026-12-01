@@ -1,0 +1,367 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: #F4F5F7;
+  color: #111111;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* HEADER */
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.15rem 5%;
+  background-color: #111111;
+  color: #FFFFFF;
+}
+
+.brand-logo {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #FFFFFF;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.admin-tag {
+  background-color: #FFFFFF;
+  color: #111111;
+  font-size: 0.68rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  letter-spacing: 0.08em;
+}
+
+.nav-list {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.nav-list a {
+  color: #E0E0E0;
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.nav-list a:hover {
+  color: #FFFFFF;
+}
+
+.btn-logout {
+  background-color: #2B2B2B;
+  color: #FFFFFF;
+  border: 1px solid #444444;
+  padding: 0.4rem 0.9rem;
+  border-radius: 9999px;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+/* LOGIN */
+.login-wrapper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.login-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E2E2;
+  border-radius: 16px;
+  padding: 2.5rem 2rem;
+  max-width: 400px;
+  width: 100%;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.05);
+}
+
+.login-card h1 {
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.login-card p {
+  font-size: 0.88rem;
+  color: #555555;
+  margin-bottom: 1.5rem;
+}
+
+.login-card label {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.login-card input {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border: 1px solid #CCCCCC;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  margin-bottom: 1rem;
+}
+
+.login-error {
+  color: #C83232 !important;
+  font-weight: 600;
+  font-size: 0.82rem !important;
+  margin-bottom: 1rem !important;
+}
+
+.btn-primary {
+  width: 100%;
+  background-color: #111111;
+  color: #FFFFFF;
+  border: none;
+  padding: 0.9rem;
+  border-radius: 9999px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* DASHBOARD */
+.dashboard-main {
+  flex: 1;
+  max-width: 1240px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 2.5rem 5% 4rem;
+}
+
+.dashboard-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.dashboard-topbar h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.dashboard-topbar p {
+  font-size: 0.9rem;
+  color: #555555;
+}
+
+.btn-outline {
+  background-color: #FFFFFF;
+  color: #111111;
+  border: 1px solid #111111;
+  padding: 0.6rem 1.2rem;
+  border-radius: 9999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-outline:hover {
+  background-color: #111111;
+  color: #FFFFFF;
+}
+
+/* KPI CARDS */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2.5rem;
+}
+
+.kpi-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E5E5E5;
+  border-radius: 14px;
+  padding: 1.35rem 1.5rem;
+}
+
+.kpi-label {
+  display: block;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #666666;
+  margin-bottom: 0.4rem;
+}
+
+.kpi-value {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: #111111;
+}
+
+.kpi-warn {
+  color: #C25E00;
+}
+
+/* PANEL SECTIONS & TABLES */
+.panel-section {
+  background-color: #FFFFFF;
+  border: 1px solid #E5E5E5;
+  border-radius: 16px;
+  padding: 1.75rem;
+  margin-bottom: 2.25rem;
+}
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.section-header h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.section-hint {
+  font-size: 0.82rem;
+  color: #666666;
+}
+
+.filter-pills {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.pill {
+  background-color: #F0F0F0;
+  color: #333333;
+  border: none;
+  padding: 0.4rem 0.9rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pill.is-active {
+  background-color: #111111;
+  color: #FFFFFF;
+}
+
+.table-responsive {
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.admin-table th {
+  text-align: left;
+  padding: 0.85rem 0.75rem;
+  border-bottom: 2px solid #EAEAEA;
+  color: #555555;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.admin-table td {
+  padding: 0.95rem 0.75rem;
+  border-bottom: 1px solid #F0F0F0;
+  vertical-align: middle;
+}
+
+.loading-cell {
+  text-align: center;
+  color: #666666;
+  padding: 2rem !important;
+}
+
+/* BADGES & CONTROLS */
+.status-badge {
+  display: inline-block;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.status-paid {
+  background-color: #EAF6EE;
+  color: #1D5B36;
+}
+
+.status-pending {
+  background-color: #FFF4E5;
+  color: #B25E09;
+}
+
+.stock-input {
+  width: 72px;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid #CCCCCC;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  text-align: center;
+  font-weight: 600;
+}
+
+.action-btn {
+  padding: 0.38rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid #CCCCCC;
+  background-color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-right: 0.35rem;
+}
+
+.action-btn--save {
+  background-color: #111111;
+  color: #FFFFFF;
+  border-color: #111111;
+}
+
+.action-btn--approve {
+  background-color: #1D5B36;
+  color: #FFFFFF;
+  border-color: #1D5B36;
+}
+
+.action-btn--delete {
+  color: #C83232;
+  border-color: #F2C4C4;
+}
+
+.site-footer {
+  text-align: center;
+  padding: 1.5rem;
+  font-size: 0.82rem;
+  color: #666666;
+  border-top: 1px solid #E5E5E5;
+  background-color: #FFFFFF;
+}

@@ -8,6 +8,9 @@ document.addEventListener("DOMContentLoaded", () => {
       maximumFractionDigits: 2,
     });
 
+  // Mapa en memoria del stock actual leído desde Supabase
+  let liveStockMap = {};
+
   /* ==========================================================================
      1. MENÚ HAMBURGUESA INTERACTIVO PARA MÓVILES
      ========================================================================== */
@@ -56,7 +59,88 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* ==========================================================================
-     3. CARRITO DE COMPRAS PERSISTENTE (localStorage)
+     3. STOCK DINÁMICO EN VIVO DESDE SUPABASE
+     ========================================================================== */
+  const normalizeName = (str) => str.toLowerCase().trim();
+
+  const findProductStock = (productName) => {
+    const target = normalizeName(productName);
+    if (Object.prototype.hasOwnProperty.call(liveStockMap, target)) {
+      return liveStockMap[target];
+    }
+    // Coincidencia flexible (ej. "(PS5)")
+    const matchedKey = Object.keys(liveStockMap).find(
+      (k) => target.includes(k) || k.includes(target)
+    );
+    return matchedKey !== undefined ? liveStockMap[matchedKey] : null;
+  };
+
+  const renderLiveStockBadges = () => {
+    const productCards = document.querySelectorAll(".product-card");
+    if (productCards.length === 0) return;
+
+    productCards.forEach((card) => {
+      const addBtn = card.querySelector(".btn-add-cart");
+      const descEl = card.querySelector(".product-desc");
+      if (!addBtn || !descEl) return;
+
+      const productName = addBtn.dataset.name;
+      const stock = findProductStock(productName);
+      if (stock === null) return;
+
+      let stockBadge = card.querySelector(".stock-pill");
+      if (!stockBadge) {
+        stockBadge = document.createElement("span");
+        stockBadge.className = "stock-pill";
+        descEl.insertAdjacentElement("afterend", stockBadge);
+      }
+
+      if (stock <= 0) {
+        stockBadge.className = "stock-pill stock-pill--out";
+        stockBadge.textContent = "● Agotado (0 disponibles)";
+        addBtn.disabled = true;
+        addBtn.textContent = "Sin stock";
+      } else if (stock <= 3) {
+        stockBadge.className = "stock-pill stock-pill--low";
+        stockBadge.textContent = `● ¡Últimas ${stock} unidades!`;
+        addBtn.disabled = false;
+        addBtn.textContent = "Comprar";
+      } else {
+        stockBadge.className = "stock-pill stock-pill--ok";
+        stockBadge.textContent = `● En stock: ${stock} disponibles`;
+        addBtn.disabled = false;
+        addBtn.textContent = "Comprar";
+      }
+    });
+  };
+
+  const fetchLiveStockFromSupabase = async () => {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/productos?select=nombre,stock`, {
+        method: "GET",
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        },
+      });
+      if (!res.ok) return;
+
+      const rows = await res.json();
+      liveStockMap = {};
+      rows.forEach((row) => {
+        if (row.nombre) {
+          liveStockMap[normalizeName(row.nombre)] = Number(row.stock ?? 0);
+        }
+      });
+
+      renderLiveStockBadges();
+    } catch (err) {
+      console.error("No se pudo cargar el stock en vivo:", err);
+    }
+  };
+
+  /* ==========================================================================
+     4. CARRITO DE COMPRAS PERSISTENTE (localStorage)
      ========================================================================== */
   const CART_KEY = "pixel_games_cart";
 
@@ -78,7 +162,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const getCartCount = (cart) =>
     cart.reduce((sum, item) => sum + Number(item.qty), 0);
 
-  // Elementos del Drawer en productos.html
   const cartDrawer = document.getElementById("cart-drawer");
   const cartBackdrop = document.getElementById("cart-backdrop");
   const openCartBtn = document.getElementById("open-cart-btn");
@@ -88,7 +171,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const cartDrawerTotal = document.getElementById("cart-drawer-total");
   const cartCheckoutBtn = document.getElementById("cart-checkout-btn");
 
-  // Elementos del resumen del carrito en pago-oxxo.html / pago-tarjeta.html
   const checkoutCartSummary = document.getElementById("checkout-cart-summary");
   const articlesTotalEl = document.getElementById("articles-total");
 
@@ -117,7 +199,6 @@ document.addEventListener("DOMContentLoaded", () => {
       cartCountBadge.textContent = String(totalCount);
     }
 
-    // 1) Renderizar Drawer lateral en productos.html
     if (cartItemsContainer && cartDrawerTotal) {
       cartItemsContainer.innerHTML = "";
       if (cart.length === 0) {
@@ -146,7 +227,6 @@ document.addEventListener("DOMContentLoaded", () => {
       cartDrawerTotal.textContent = `$${formatMXN(total)} MXN`;
     }
 
-    // 2) Renderizar Resumen del Carrito en páginas de pago (pago-oxxo.html / pago-tarjeta.html)
     if (checkoutCartSummary) {
       checkoutCartSummary.innerHTML = "";
       if (cart.length === 0) {
@@ -182,7 +262,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
 
-  // Delegación de eventos para botones +, − y Quitar en ambos contenedores
   const handleCartAction = (e) => {
     const btn = e.target.closest("[data-action]");
     if (!btn) return;
@@ -192,6 +271,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!cart[idx]) return;
 
     if (action === "inc") {
+      const availableStock = findProductStock(cart[idx].name);
+      if (availableStock !== null && cart[idx].qty >= availableStock) {
+        alert(`Solo hay ${availableStock} unidades disponibles de "${cart[idx].name}".`);
+        return;
+      }
       cart[idx].qty += 1;
     } else if (action === "dec") {
       cart[idx].qty -= 1;
@@ -207,16 +291,26 @@ document.addEventListener("DOMContentLoaded", () => {
   if (cartItemsContainer) cartItemsContainer.addEventListener("click", handleCartAction);
   if (checkoutCartSummary) checkoutCartSummary.addEventListener("click", handleCartAction);
 
-  // Botones "Comprar" en productos.html
   document.querySelectorAll(".btn-add-cart").forEach((btn) => {
     btn.addEventListener("click", () => {
       const name = btn.dataset.name;
       const price = Number(btn.dataset.price);
       const platform = btn.dataset.platform;
+      const availableStock = findProductStock(name);
+
+      if (availableStock !== null && availableStock <= 0) {
+        alert("Este producto está agotado por el momento.");
+        return;
+      }
 
       const cart = getCart();
       const existing = cart.find((item) => item.name === name);
       if (existing) {
+        if (availableStock !== null && existing.qty >= availableStock) {
+          alert(`Ya agregaste el máximo disponible (${availableStock} unidades) de este producto.`);
+          openCartDrawer();
+          return;
+        }
         existing.qty += 1;
       } else {
         cart.push({ name, price, platform, qty: 1 });
@@ -229,9 +323,10 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   renderAllCartViews();
+  fetchLiveStockFromSupabase();
 
   /* ==========================================================================
-     4. GENERADOR DE CÓDIGO DE BARRAS, 16 NÚMEROS Y TEMPORIZADOR OXXO (24 HRS)
+     5. GENERADOR DE CÓDIGO DE BARRAS, 16 NÚMEROS Y TEMPORIZADOR OXXO (24 HRS)
      ========================================================================== */
   const oxxoBarcodeEl = document.getElementById("oxxo-barcode");
   const oxxoReferenceEl = document.getElementById("oxxo-reference");
@@ -290,7 +385,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   /* ==========================================================================
-     5. GENERADOR DE TICKET DESCARGABLE (PNG Y PDF) PARA AMBOS MÉTODOS
+     6. GENERADOR DE TICKET DESCARGABLE (PNG Y PDF) PARA AMBOS MÉTODOS
      ========================================================================== */
   let lastReceiptData = null;
 
@@ -449,7 +544,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* ==========================================================================
-     6. VALIDACIÓN DE FORMULARIOS Y ENVÍO A BASE DE DATOS SQL (SUPABASE)
+     7. VALIDACIÓN DE FORMULARIOS Y ENVÍO A BASE DE DATOS SQL (SUPABASE)
      ========================================================================== */
   const quoteForm = document.querySelector(".quote-form");
 
@@ -621,7 +716,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const deliverySelect = fields.metodo_entrega.el;
       const deliveryText = deliverySelect.options[deliverySelect.selectedIndex].text;
 
-      // Expandir artículos según cantidad para que el Trigger de Supabase descuente cada unidad
       const expandedNames = [];
       cart.forEach((item) => {
         for (let i = 0; i < item.qty; i++) {
@@ -726,9 +820,9 @@ document.addEventListener("DOMContentLoaded", () => {
           totalFormatted: `$${formatMXN(confirmedTotal)} MXN`,
         });
 
-        // Vaciar carrito tras confirmar compra
         saveCart([]);
         renderAllCartViews();
+        await fetchLiveStockFromSupabase();
 
         quoteForm.reset();
         Object.values(fields).forEach(({ el }) => {
