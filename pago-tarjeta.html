@@ -30,7 +30,7 @@
     <header class="page-header">
       <a href="metodo-pago.html" class="change-method">← Cambiar método de pago</a>
       <h1>Pago con Tarjeta</h1>
-      <p>Completa tus datos, selecciona tus artículos e ingresa los datos de tu tarjeta.</p>
+      <p>Revisa los artículos de tu carrito, completa tus datos e ingresa tu tarjeta.</p>
     </header>
 
     <section class="form-section" aria-labelledby="form-heading">
@@ -51,49 +51,14 @@
         </fieldset>
 
         <fieldset>
-          <legend>Detalles de la Compra</legend>
+          <legend>Resumen de tu Carrito *</legend>
 
-          <label for="articulos">Artículo(s) de nuestra tienda *</label>
-          <div id="articulos" class="articles-selector" role="group" aria-labelledby="articulos">
-            <label class="article-option">
-              <input type="checkbox" name="articulos[]" value="Elden Ring: Shadow of the Erdtree (PS5)" data-price="1499">
-              <span class="article-info">
-                <strong>Elden Ring: Shadow of the Erdtree</strong>
-                <small>PlayStation 5</small>
-              </span>
-              <span class="article-price">$1,499</span>
-            </label>
+          <div id="checkout-cart-summary" class="articles-selector">
+            <!-- JS carga automáticamente aquí los artículos guardados en el carrito -->
+          </div>
 
-            <label class="article-option">
-              <input type="checkbox" name="articulos[]" value="Nintendo Switch Modelo OLED" data-price="6899">
-              <span class="article-info">
-                <strong>Nintendo Switch Modelo OLED</strong>
-                <small>Consola</small>
-              </span>
-              <span class="article-price">$6,899</span>
-            </label>
-
-            <label class="article-option">
-              <input type="checkbox" name="articulos[]" value="Control DualSense Edición Especial" data-price="1799">
-              <span class="article-info">
-                <strong>Control DualSense Edición Especial</strong>
-                <small>PlayStation 5 / PC</small>
-              </span>
-              <span class="article-price">$1,799</span>
-            </label>
-
-            <label class="article-option">
-              <input type="checkbox" name="articulos[]" value="Estatua Coleccionable Link (25 cm)" data-price="2150">
-              <span class="article-info">
-                <strong>Estatua Coleccionable Link (25 cm)</strong>
-                <small>Merchandising Oficial</small>
-              </span>
-              <span class="article-price">$2,150</span>
-            </label>
-
-            <div class="articles-total" id="articles-total">
-              Total a pagar: <strong>$0.00 MXN</strong>
-            </div>
+          <div class="articles-total" id="articles-total">
+            Total a pagar: <strong>$0.00 MXN</strong>
           </div>
 
           <label for="plataforma">Plataforma de interés *</label>
@@ -139,6 +104,45 @@
 
         <button type="submit" class="btn-primary">Pagar y Confirmar Compra</button>
       </form>
+
+      <!-- COMPROBANTE DESCARGABLE DE COMPRA CON TARJETA -->
+      <section id="receipt-container" class="receipt-wrapper" style="display: none;" aria-label="Comprobante de compra">
+        <div id="receipt-card" class="receipt-card">
+          <div class="receipt-header">
+            <span class="receipt-brand">PIXEL GAMES</span>
+            <span class="receipt-badge" id="receipt-status">PAGO APROBADO</span>
+          </div>
+          <p class="receipt-subtitle">Comprobante Oficial de Compra</p>
+
+          <div class="receipt-meta">
+            <div><strong>Folio Orden:</strong> <span id="receipt-folio">#0000</span></div>
+            <div><strong>Fecha:</strong> <span id="receipt-date">--/--/----</span></div>
+            <div><strong>Cliente:</strong> <span id="receipt-client">---</span></div>
+            <div><strong>Correo:</strong> <span id="receipt-email">---</span></div>
+            <div><strong>Entrega:</strong> <span id="receipt-delivery">---</span></div>
+            <div><strong>Método de Pago:</strong> <span id="receipt-method">---</span></div>
+          </div>
+
+          <div class="receipt-items">
+            <strong>Artículos adquiridos:</strong>
+            <ul id="receipt-items-list"></ul>
+          </div>
+
+          <div class="receipt-payment-detail" id="receipt-payment-detail"></div>
+
+          <div class="receipt-total">
+            <span>TOTAL PAGADO</span>
+            <strong id="receipt-total">$0.00 MXN</strong>
+          </div>
+
+          <p class="receipt-footer-note">Conserva este comprobante para recoger en tienda o seguimiento de envío.</p>
+        </div>
+
+        <div class="receipt-actions">
+          <button type="button" id="btn-download-png" class="btn-receipt">Descargar Ticket (PNG)</button>
+          <button type="button" id="btn-print-pdf" class="btn-receipt btn-receipt--outline">Imprimir / Guardar PDF</button>
+        </div>
+      </section>
     </section>
   </main>
 

@@ -22,38 +22,39 @@
         <li><a href="index.html">Inicio</a></li>
         <li><a href="productos.html" aria-current="page">Catálogo</a></li>
         <li><a href="metodo-pago.html">Formulario de Compra</a></li>
+        <li>
+          <button type="button" id="open-cart-btn" class="nav-cart-btn" aria-label="Abrir carrito de compras">
+            🛒 Carrito (<span id="cart-count-badge">0</span>)
+          </button>
+        </li>
       </ul>
     </nav>
   </header>
 
-  <!-- ... resto de productos.html sin cambios (quita el "" suelto del párrafo del header) ... -->
-
-  <script src="main.js" defer></script>
-</body>
-</html>
-
   <main class="catalog-main">
     <header class="page-header">
       <h1>Catálogo de Productos</h1>
-      <p>Explora nuestra selección de videojuegos, consolas y artículos de colección disponibles para entregar.</p>
+      <p>Agrega tus videojuegos, consolas o artículos de colección al carrito y finaliza tu compra cuando estés listo.</p>
     </header>
 
-    <!-- Filtro semántico de categorías -->
+    <!-- Filtro funcional de categorías -->
     <aside class="category-filter" aria-label="Filtrar por categoría">
       <h2>Categorías</h2>
       <ul class="filter-tags">
-        <li><a href="#videojuegos" class="tag">Videojuegos</a></li>
-        <li><a href="#consolas" class="tag">Consolas</a></li>
-        <li><a href="#coleccionables" class="tag">Accesorios y Colección</a></li>
+        <li><button type="button" class="tag is-active" data-filter="todos">Todos (7)</button></li>
+        <li><button type="button" class="tag" data-filter="videojuegos">Videojuegos</button></li>
+        <li><button type="button" class="tag" data-filter="consolas">Consolas</button></li>
+        <li><button type="button" class="tag" data-filter="coleccionables">Accesorios y Colección</button></li>
       </ul>
     </aside>
 
     <!-- Grid de Productos -->
-    <section id="videojuegos" class="catalog-section" aria-labelledby="heading-catalogo">
+    <section id="catalogo-lista" class="catalog-section" aria-labelledby="heading-catalogo">
       <h2 id="heading-catalogo" class="visually-hidden">Listado de productos</h2>
       
       <ul class="products-grid">
-        <li>
+        <!-- VIDEOJUEGOS -->
+        <li data-category="videojuegos">
           <article class="product-card">
             <figure class="product-media">
               <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQWk9NacV1sBqNJUk5WrWuFlI93T_lqbxajO3QTdiVMiQ&s=10" alt="Portada de Elden Ring Shadow of the Erdtree Edition para PS5">
@@ -66,30 +67,88 @@
             <p class="product-desc">Edición física completa con expansión incluida. Disponible para entrega inmediata.</p>
             <footer class="product-footer">
               <data value="1499.00" class="price">$1,499.00 MXN</data>
-              <a href="metodo-pago.html" class="btn-secondary">Comprar</a>
+              <button type="button" class="btn-secondary btn-add-cart"
+                data-name="Elden Ring: Shadow of the Erdtree (PS5)"
+                data-price="1499"
+                data-platform="PlayStation 5">
+                Comprar
+              </button>
             </footer>
           </article>
         </li>
 
-        <li>
+        <li data-category="videojuegos">
           <article class="product-card">
             <figure class="product-media">
-              <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsxACeSYnsMn3i4ax7Lnj9AqkACsgW85pFgKCAXHAI0w&s=10" alt="Consola Nintendo Switch Modelo OLED">
+              <img src="data:image/webp;base64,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" alt="Portada de The Legend of Zelda Tears of the Kingdom para Nintendo Switch">
+              <figcaption class="badge">Videojuego</figcaption>
+            </figure>
+            <header class="product-header">
+              <h3>The Legend of Zelda: Tears of the Kingdom</h3>
+              <p class="platform">Nintendo Switch</p>
+            </header>
+            <p class="product-desc">Aventura épica de mundo abierto en los cielos y tierras de Hyrule. Cartucho físico sellado.</p>
+            <footer class="product-footer">
+              <data value="1399.00" class="price">$1,399.00 MXN</data>
+              <button type="button" class="btn-secondary btn-add-cart"
+                data-name="The Legend of Zelda: Tears of the Kingdom"
+                data-price="1399"
+                data-platform="Nintendo Switch">
+                Comprar
+              </button>
+            </footer>
+          </article>
+        </li>
+
+        <!-- CONSOLAS -->
+        <li data-category="consolas">
+          <article class="product-card">
+            <figure class="product-media">
+              <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsxACeSYnsMn3i4ax7Lnj9AqkACsgW85pFgKCAXHAI0w&s=10" alt="Consola Nintendo Switch 2">
               <figcaption class="badge">Consola</figcaption>
             </figure>
             <header class="product-header">
-              <h3>Nintendo Switch Modelo OLED</h3>
+              <h3>Nintendo Switch 2</h3>
               <p class="platform">Consola</p>
             </header>
-            <p class="product-desc">Pantalla OLED de 7 pulgadas, 64 GB de almacenamiento interno y base con puerto LAN.</p>
+            <p class="product-desc">Nueva generación portátil y de sobremesa con pantalla de 8 pulgadas, 256 GB y controles magnéticos.</p>
             <footer class="product-footer">
-              <data value="6899.00" class="price">$6,899.00 MXN</data>
-              <a href="metodo-pago.html" class="btn-secondary">Comprar</a>
+              <data value="9999.00" class="price">$9,999.00 MXN</data>
+              <button type="button" class="btn-secondary btn-add-cart"
+                data-name="Nintendo Switch 2"
+                data-price="9999"
+                data-platform="Consola">
+                Comprar
+              </button>
             </footer>
           </article>
         </li>
 
-        <li>
+        <li data-category="consolas">
+          <article class="product-card">
+            <figure class="product-media">
+              <img src="https://m.media-amazon.com/images/I/51fM0CKG+HL._AC_SL1500_.jpg" alt="Consola PlayStation 5 Slim">
+              <figcaption class="badge">Consola</figcaption>
+            </figure>
+            <header class="product-header">
+              <h3>PlayStation 5 Slim</h3>
+              <p class="platform">Consola</p>
+            </header>
+            <p class="product-desc">Diseño compacto con lector de discos Ultra HD Blu-ray, SSD de 1 TB y control DualSense incluido.</p>
+            <footer class="product-footer">
+              <data value="11499.00" class="price">$11,499.00 MXN</data>
+              <button type="button" class="btn-secondary btn-add-cart"
+                data-name="PlayStation 5 Slim"
+                data-price="11499"
+                data-platform="Consola">
+                Comprar
+              </button>
+            </footer>
+          </article>
+        </li>
+
+        <!-- ACCESORIOS Y COLECCIÓN -->
+        <li data-category="coleccionables">
           <article class="product-card">
             <figure class="product-media">
               <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLkscMvbyP2IEj61wnoG-E1NMubNLTg2LauAxBMcGXlA&s=10" alt="Control Inalámbrico DualSense Edición Especial">
@@ -102,12 +161,17 @@
             <p class="product-desc">Retroalimentación háptica y gatillos adaptativos en acabado metálico de colección.</p>
             <footer class="product-footer">
               <data value="1799.00" class="price">$1,799.00 MXN</data>
-              <a href="metodo-pago.html" class="btn-secondary">Comprar</a>
+              <button type="button" class="btn-secondary btn-add-cart"
+                data-name="Control DualSense Edición Especial"
+                data-price="1799"
+                data-platform="PlayStation 5 / PC">
+                Comprar
+              </button>
             </footer>
           </article>
         </li>
 
-        <li>
+        <li data-category="coleccionables">
           <article class="product-card">
             <figure class="product-media">
               <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRjL_W_B-bhkToTxyRUH0OHWYN4Yc_hDT4CtL6YqUreMQ&s=10" alt="Figura coleccionable de Link de The Legend of Zelda">
@@ -120,13 +184,62 @@
             <p class="product-desc">Figura pintada a mano de alta densidad con base temática y certificado de autenticidad.</p>
             <footer class="product-footer">
               <data value="2150.00" class="price">$2,150.00 MXN</data>
-              <a href="metodo-pago.html" class="btn-secondary">Comprar</a>
+              <button type="button" class="btn-secondary btn-add-cart"
+                data-name="Estatua Coleccionable Link (25 cm)"
+                data-price="2150"
+                data-platform="Merchandising Oficial">
+                Comprar
+              </button>
+            </footer>
+          </article>
+        </li>
+
+        <li data-category="coleccionables">
+          <article class="product-card">
+            <figure class="product-media">
+              <img src="https://th.bing.com/th/id/OIP.DeK4QWsTEOxMu60_yf7EswHaHg?w=166&h=180&c=7&r=0&o=7&pid=1.7&rm=3" alt="Audífonos inalámbricos Pulse 3D PS5">
+              <figcaption class="badge">Accesorio</figcaption>
+            </figure>
+            <header class="product-header">
+              <h3>Audífonos Pulse 3D Wireless</h3>
+              <p class="platform">PlayStation 5 / PC</p>
+            </header>
+            <p class="product-desc">Audio espacial Tempest 3D, micrófonos dobles con cancelación de ruido y batería de 12 horas.</p>
+            <footer class="product-footer">
+              <data value="2299.00" class="price">$2,299.00 MXN</data>
+              <button type="button" class="btn-secondary btn-add-cart"
+                data-name="Audífonos Pulse 3D Wireless"
+                data-price="2299"
+                data-platform="PlayStation 5 / PC">
+                Comprar
+              </button>
             </footer>
           </article>
         </li>
       </ul>
     </section>
   </main>
+
+  <!-- PANEL LATERAL DEL CARRITO DE COMPRAS -->
+  <div id="cart-backdrop" class="cart-backdrop" hidden></div>
+  <aside id="cart-drawer" class="cart-drawer" aria-label="Carrito de compras" hidden>
+    <div class="cart-drawer-header">
+      <h2>Tu Carrito</h2>
+      <button type="button" id="close-cart-btn" class="cart-close-btn" aria-label="Cerrar carrito">✕</button>
+    </div>
+
+    <div id="cart-items-container" class="cart-items-container">
+      <!-- Aquí JS renderiza los artículos agregados -->
+    </div>
+
+    <div class="cart-drawer-footer">
+      <div class="cart-total-row">
+        <span>Total a pagar:</span>
+        <strong id="cart-drawer-total">$0.00 MXN</strong>
+      </div>
+      <a href="metodo-pago.html" id="cart-checkout-btn" class="btn-cart-checkout">Continuar al Pago →</a>
+    </div>
+  </aside>
 
   <footer class="site-footer">
     <p>&copy; 2026 Pixel Games. Todos los derechos reservados.</p>
@@ -138,5 +251,6 @@
     </nav>
   </footer>
 
+  <script src="main.js" defer></script>
 </body>
 </html>

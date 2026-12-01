@@ -2,6 +2,12 @@ const SUPABASE_URL = "https://dkkcvukaeufergiaqnef.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRra2N2dWthZXVmZXJnaWFxbmVmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MjY4MDgsImV4cCI6MjExMTMwMjgwOH0.6B8LNvNnPOmcxiA7l3BVAshefK4qVe2CJH_U5baL4zI";
 
 document.addEventListener("DOMContentLoaded", () => {
+  const formatMXN = (amount) =>
+    amount.toLocaleString("es-MX", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+
   /* ==========================================================================
      1. MENÚ HAMBURGUESA INTERACTIVO PARA MÓVILES
      ========================================================================== */
@@ -26,67 +32,430 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* ==========================================================================
-     2. GENERADOR DE CÓDIGO DE BARRAS Y 16 NÚMEROS RANDOM PARA OXXO
+     2. FILTRO DE CATEGORÍAS EN EL CATÁLOGO (productos.html)
+     ========================================================================== */
+  const filterButtons = document.querySelectorAll(".filter-tags [data-filter]");
+  const productItems = document.querySelectorAll(".products-grid > li[data-category]");
+
+  if (filterButtons.length > 0 && productItems.length > 0) {
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+
+        const selectedCategory = btn.dataset.filter;
+        productItems.forEach((item) => {
+          if (selectedCategory === "todos" || item.dataset.category === selectedCategory) {
+            item.style.display = "";
+          } else {
+            item.style.display = "none";
+          }
+        });
+      });
+    });
+  }
+
+  /* ==========================================================================
+     3. CARRITO DE COMPRAS PERSISTENTE (localStorage)
+     ========================================================================== */
+  const CART_KEY = "pixel_games_cart";
+
+  const getCart = () => {
+    try {
+      return JSON.parse(localStorage.getItem(CART_KEY)) || [];
+    } catch {
+      return [];
+    }
+  };
+
+  const saveCart = (cart) => {
+    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+  };
+
+  const getCartTotal = (cart) =>
+    cart.reduce((sum, item) => sum + Number(item.price) * Number(item.qty), 0);
+
+  const getCartCount = (cart) =>
+    cart.reduce((sum, item) => sum + Number(item.qty), 0);
+
+  // Elementos del Drawer en productos.html
+  const cartDrawer = document.getElementById("cart-drawer");
+  const cartBackdrop = document.getElementById("cart-backdrop");
+  const openCartBtn = document.getElementById("open-cart-btn");
+  const closeCartBtn = document.getElementById("close-cart-btn");
+  const cartCountBadge = document.getElementById("cart-count-badge");
+  const cartItemsContainer = document.getElementById("cart-items-container");
+  const cartDrawerTotal = document.getElementById("cart-drawer-total");
+  const cartCheckoutBtn = document.getElementById("cart-checkout-btn");
+
+  // Elementos del resumen del carrito en pago-oxxo.html / pago-tarjeta.html
+  const checkoutCartSummary = document.getElementById("checkout-cart-summary");
+  const articlesTotalEl = document.getElementById("articles-total");
+
+  const openCartDrawer = () => {
+    if (!cartDrawer || !cartBackdrop) return;
+    cartDrawer.hidden = false;
+    cartBackdrop.hidden = false;
+  };
+
+  const closeCartDrawer = () => {
+    if (!cartDrawer || !cartBackdrop) return;
+    cartDrawer.hidden = true;
+    cartBackdrop.hidden = true;
+  };
+
+  if (openCartBtn) openCartBtn.addEventListener("click", openCartDrawer);
+  if (closeCartBtn) closeCartBtn.addEventListener("click", closeCartDrawer);
+  if (cartBackdrop) cartBackdrop.addEventListener("click", closeCartDrawer);
+
+  const renderAllCartViews = () => {
+    const cart = getCart();
+    const total = getCartTotal(cart);
+    const totalCount = getCartCount(cart);
+
+    if (cartCountBadge) {
+      cartCountBadge.textContent = String(totalCount);
+    }
+
+    // 1) Renderizar Drawer lateral en productos.html
+    if (cartItemsContainer && cartDrawerTotal) {
+      cartItemsContainer.innerHTML = "";
+      if (cart.length === 0) {
+        cartItemsContainer.innerHTML = '<p class="cart-empty-msg">Tu carrito está vacío. Agrega productos desde el catálogo.</p>';
+        if (cartCheckoutBtn) cartCheckoutBtn.classList.add("is-disabled");
+      } else {
+        if (cartCheckoutBtn) cartCheckoutBtn.classList.remove("is-disabled");
+        cart.forEach((item, index) => {
+          const row = document.createElement("div");
+          row.className = "cart-item-card";
+          row.innerHTML = `
+            <div class="cart-item-info">
+              <strong>${item.name}</strong>
+              <small>$${formatMXN(item.price)} MXN c/u</small>
+            </div>
+            <div class="cart-item-controls">
+              <button type="button" class="cart-qty-btn" data-action="dec" data-idx="${index}">−</button>
+              <span><strong>${item.qty}</strong></span>
+              <button type="button" class="cart-qty-btn" data-action="inc" data-idx="${index}">+</button>
+              <button type="button" class="cart-remove-btn" data-action="remove" data-idx="${index}">Quitar</button>
+            </div>
+          `;
+          cartItemsContainer.appendChild(row);
+        });
+      }
+      cartDrawerTotal.textContent = `$${formatMXN(total)} MXN`;
+    }
+
+    // 2) Renderizar Resumen del Carrito en páginas de pago (pago-oxxo.html / pago-tarjeta.html)
+    if (checkoutCartSummary) {
+      checkoutCartSummary.innerHTML = "";
+      if (cart.length === 0) {
+        checkoutCartSummary.innerHTML = `
+          <div style="padding: 0.75rem; text-align: center; font-size: 0.88rem; color: #555;">
+            No tienes artículos en tu carrito. <a href="productos.html" style="color: #111; font-weight: 600;">Ir al catálogo →</a>
+          </div>
+        `;
+      } else {
+        cart.forEach((item, index) => {
+          const itemDiv = document.createElement("div");
+          itemDiv.className = "article-option";
+          itemDiv.style.backgroundColor = "#FFFFFF";
+          itemDiv.style.borderColor = "#111111";
+          itemDiv.innerHTML = `
+            <span class="article-info">
+              <strong>${item.name} (x${item.qty})</strong>
+              <small>${item.platform || "Pixel Games"}</small>
+            </span>
+            <span class="article-price">$${formatMXN(item.price * item.qty)}</span>
+            <button type="button" data-action="remove" data-idx="${index}"
+              style="background:none; border:none; color:#C83232; font-size:0.78rem; font-weight:700; cursor:pointer; margin-left:0.5rem;">
+              ✕ Quitar
+            </button>
+          `;
+          checkoutCartSummary.appendChild(itemDiv);
+        });
+      }
+    }
+
+    if (articlesTotalEl) {
+      articlesTotalEl.innerHTML = `Total a pagar: <strong>$${formatMXN(total)} MXN</strong>`;
+    }
+  };
+
+  // Delegación de eventos para botones +, − y Quitar en ambos contenedores
+  const handleCartAction = (e) => {
+    const btn = e.target.closest("[data-action]");
+    if (!btn) return;
+    const action = btn.dataset.action;
+    const idx = Number(btn.dataset.idx);
+    const cart = getCart();
+    if (!cart[idx]) return;
+
+    if (action === "inc") {
+      cart[idx].qty += 1;
+    } else if (action === "dec") {
+      cart[idx].qty -= 1;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+    } else if (action === "remove") {
+      cart.splice(idx, 1);
+    }
+
+    saveCart(cart);
+    renderAllCartViews();
+  };
+
+  if (cartItemsContainer) cartItemsContainer.addEventListener("click", handleCartAction);
+  if (checkoutCartSummary) checkoutCartSummary.addEventListener("click", handleCartAction);
+
+  // Botones "Comprar" en productos.html
+  document.querySelectorAll(".btn-add-cart").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const name = btn.dataset.name;
+      const price = Number(btn.dataset.price);
+      const platform = btn.dataset.platform;
+
+      const cart = getCart();
+      const existing = cart.find((item) => item.name === name);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ name, price, platform, qty: 1 });
+      }
+
+      saveCart(cart);
+      renderAllCartViews();
+      openCartDrawer();
+    });
+  });
+
+  renderAllCartViews();
+
+  /* ==========================================================================
+     4. GENERADOR DE CÓDIGO DE BARRAS, 16 NÚMEROS Y TEMPORIZADOR OXXO (24 HRS)
      ========================================================================== */
   const oxxoBarcodeEl = document.getElementById("oxxo-barcode");
   const oxxoReferenceEl = document.getElementById("oxxo-reference");
+  const timerEl = document.getElementById("oxxo-timer");
+  let oxxoTimerInterval = null;
+  let currentBarcodeWidths = [];
 
-  const generateOxxoTicket = () => {
-    if (!oxxoBarcodeEl || !oxxoReferenceEl) return;
-
+  const generateOxxoReference = () => {
     let reference = String(Math.floor(Math.random() * 9) + 1);
     for (let i = 1; i < 16; i++) {
       reference += Math.floor(Math.random() * 10);
     }
+    return reference;
+  };
+
+  const renderOxxoBarcode = (reference) => {
+    if (!oxxoBarcodeEl || !oxxoReferenceEl) return;
     oxxoReferenceEl.textContent = reference;
 
     oxxoBarcodeEl.innerHTML = "";
+    currentBarcodeWidths = [];
     const widths = [2, 3, 5, 7];
     for (let i = 0; i < 56; i++) {
       const bar = document.createElement("span");
       bar.className = i % 2 === 0 ? "bar" : "space";
       const randomW = widths[Math.floor(Math.random() * widths.length)];
+      currentBarcodeWidths.push({ isBar: i % 2 === 0, width: randomW });
       bar.style.width = `${randomW}px`;
       oxxoBarcodeEl.appendChild(bar);
     }
   };
 
-  generateOxxoTicket();
+  const startOxxoCountdown = () => {
+    if (!timerEl) return;
+    if (oxxoTimerInterval) clearInterval(oxxoTimerInterval);
+
+    let segundosRestantes = 24 * 3600;
+
+    const actualizarReloj = () => {
+      if (segundosRestantes <= 0) {
+        timerEl.textContent = "00:00:00";
+        clearInterval(oxxoTimerInterval);
+        return;
+      }
+
+      const horas = String(Math.floor(segundosRestantes / 3600)).padStart(2, "0");
+      const minutos = String(Math.floor((segundosRestantes % 3600) / 60)).padStart(2, "0");
+      const segundos = String(segundosRestantes % 60).padStart(2, "0");
+
+      timerEl.textContent = `${horas}:${minutos}:${segundos}`;
+      segundosRestantes--;
+    };
+
+    actualizarReloj();
+    oxxoTimerInterval = setInterval(actualizarReloj, 1000);
+  };
 
   /* ==========================================================================
-     3. VALIDACIÓN DE FORMULARIOS Y ENVÍO A BASE DE DATOS SQL (SUPABASE)
+     5. GENERADOR DE TICKET DESCARGABLE (PNG Y PDF) PARA AMBOS MÉTODOS
+     ========================================================================== */
+  let lastReceiptData = null;
+
+  const downloadReceiptAsPNG = (data) => {
+    if (!data) return;
+    const canvas = document.createElement("canvas");
+    const width = 620;
+    const extraBarcodeHeight = data.isOxxo ? 110 : 0;
+    const height = 560 + data.items.length * 32 + extraBarcodeHeight;
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.strokeStyle = "#111111";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([8, 6]);
+    ctx.strokeRect(18, 18, width - 36, height - 36);
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = "#111111";
+    ctx.font = "bold 24px sans-serif";
+    ctx.fillText("PIXEL GAMES", 42, 65);
+
+    ctx.fillStyle = "#1D5B36";
+    ctx.font = "bold 14px sans-serif";
+    ctx.fillText(data.statusText, width - 235, 63);
+
+    ctx.fillStyle = "#555555";
+    ctx.font = "15px sans-serif";
+    ctx.fillText("Comprobante Oficial de Compra", 42, 92);
+
+    ctx.strokeStyle = "#DDDDDD";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(42, 112);
+    ctx.lineTo(width - 42, 112);
+    ctx.stroke();
+
+    ctx.fillStyle = "#111111";
+    ctx.font = "15px sans-serif";
+    let y = 145;
+    const metaLines = [
+      `Folio de Orden: ${data.folio}`,
+      `Fecha y Hora: ${data.date}`,
+      `Cliente: ${data.client}`,
+      `Correo: ${data.email}`,
+      `Entrega: ${data.delivery}`,
+      `Método de Pago: ${data.method}`,
+    ];
+    metaLines.forEach((line) => {
+      ctx.fillText(line, 42, y);
+      y += 28;
+    });
+
+    y += 12;
+    ctx.font = "bold 15px sans-serif";
+    ctx.fillText("Artículos adquiridos:", 42, y);
+    y += 28;
+
+    ctx.font = "14px sans-serif";
+    data.items.forEach((item) => {
+      ctx.fillText(`• ${item.name}`, 48, y);
+      ctx.fillText(`$${item.price}`, width - 145, y);
+      y += 30;
+    });
+
+    y += 14;
+    if (data.isOxxo && currentBarcodeWidths.length > 0) {
+      const totalBarWidth = currentBarcodeWidths.reduce((acc, b) => acc + b.width, 0);
+      let startX = (width - totalBarWidth) / 2;
+      ctx.fillStyle = "#000000";
+      currentBarcodeWidths.forEach((b) => {
+        if (b.isBar) {
+          ctx.fillRect(startX, y - 10, b.width, 72);
+        }
+        startX += b.width;
+      });
+      y += 84;
+      ctx.font = "bold 16px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(data.rawReference, width / 2, y);
+      ctx.textAlign = "left";
+      y += 20;
+    } else {
+      ctx.fillStyle = "#F4F4F4";
+      ctx.fillRect(42, y - 20, width - 84, 42);
+      ctx.fillStyle = "#111111";
+      ctx.font = "bold 14px monospace";
+      ctx.fillText(data.paymentDetailText, 58, y + 6);
+      y += 30;
+    }
+
+    y += 28;
+    ctx.strokeStyle = "#111111";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(42, y - 24);
+    ctx.lineTo(width - 42, y - 24);
+    ctx.stroke();
+
+    ctx.font = "bold 20px sans-serif";
+    ctx.fillText("TOTAL:", 42, y + 8);
+    ctx.fillText(data.totalFormatted, width - 210, y + 8);
+
+    ctx.fillStyle = "#666666";
+    ctx.font = "13px sans-serif";
+    ctx.fillText("Conserva este ticket para entrega o seguimiento en Pixel Games.", 42, height - 42);
+
+    const link = document.createElement("a");
+    link.download = `Ticket_PixelGames_${data.folio.replace("#", "")}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  };
+
+  const showDownloadableReceipt = (data) => {
+    const container = document.getElementById("receipt-container");
+    if (!container) return;
+
+    lastReceiptData = data;
+    document.getElementById("receipt-status").textContent = data.statusText;
+    document.getElementById("receipt-folio").textContent = data.folio;
+    document.getElementById("receipt-date").textContent = data.date;
+    document.getElementById("receipt-client").textContent = data.client;
+    document.getElementById("receipt-email").textContent = data.email;
+    document.getElementById("receipt-delivery").textContent = data.delivery;
+    document.getElementById("receipt-method").textContent = data.method;
+
+    if (!data.isOxxo) {
+      document.getElementById("receipt-payment-detail").textContent = data.paymentDetailText;
+    }
+
+    document.getElementById("receipt-total").textContent = data.totalFormatted;
+
+    const listEl = document.getElementById("receipt-items-list");
+    listEl.innerHTML = "";
+    data.items.forEach((item) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<span>${item.name}</span><strong>$${item.price}</strong>`;
+      listEl.appendChild(li);
+    });
+
+    container.style.display = "block";
+  };
+
+  const btnDownloadPng = document.getElementById("btn-download-png");
+  if (btnDownloadPng) {
+    btnDownloadPng.addEventListener("click", () => downloadReceiptAsPNG(lastReceiptData));
+  }
+
+  const btnPrintPdf = document.getElementById("btn-print-pdf");
+  if (btnPrintPdf) {
+    btnPrintPdf.addEventListener("click", () => window.print());
+  }
+
+  /* ==========================================================================
+     6. VALIDACIÓN DE FORMULARIOS Y ENVÍO A BASE DE DATOS SQL (SUPABASE)
      ========================================================================== */
   const quoteForm = document.querySelector(".quote-form");
 
   if (quoteForm) {
     quoteForm.setAttribute("novalidate", "true");
-
-    const articlesContainer = document.getElementById("articulos");
-    const articleCheckboxes = document.querySelectorAll('input[name="articulos[]"]');
-    const articlesTotalEl = document.getElementById("articles-total");
-    const oxxoOrderTotalEl = document.getElementById("oxxo-order-total");
     const submitBtn = quoteForm.querySelector('button[type="submit"]');
-
-    let currentTotal = 0;
-
-    const updateArticlesTotal = () => {
-      currentTotal = 0;
-      articleCheckboxes.forEach((cb) => {
-        if (cb.checked) currentTotal += Number(cb.dataset.price || 0);
-      });
-
-      const formatted = currentTotal.toLocaleString("es-MX", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      });
-
-      if (articlesTotalEl) {
-        articlesTotalEl.innerHTML = `Total estimado: <strong>$${formatted} MXN</strong>`;
-      }
-      if (oxxoOrderTotalEl) {
-        oxxoOrderTotalEl.textContent = `Total del pedido: MX$${formatted}`;
-      }
-    };
 
     const cardNumberInput = document.getElementById("numero_tarjeta");
     if (cardNumberInput) {
@@ -134,11 +503,10 @@ document.addEventListener("DOMContentLoaded", () => {
           return "";
         },
       },
-      articulos: {
-        el: articlesContainer,
+      carrito: {
+        el: checkoutCartSummary,
         validate: () => {
-          const count = Array.from(articleCheckboxes).filter((cb) => cb.checked).length;
-          return count === 0 ? "Selecciona al menos un artículo de la tienda." : "";
+          return getCart().length === 0 ? "Tu carrito está vacío. Agrega al menos un artículo desde el Catálogo." : "";
         },
       },
       plataforma: {
@@ -215,16 +583,8 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     };
 
-    articleCheckboxes.forEach((cb) => {
-      cb.addEventListener("change", () => {
-        updateArticlesTotal();
-        generateOxxoTicket();
-        if (articlesContainer) setFieldError(articlesContainer, fields.articulos.validate());
-      });
-    });
-
     Object.entries(fields).forEach(([key, { el, validate }]) => {
-      if (!el || key === "articulos") return;
+      if (!el || key === "carrito") return;
       el.addEventListener("blur", () => setFieldError(el, validate(el.value)));
       el.addEventListener("input", () => {
         if (el.classList.contains("input-error")) setFieldError(el, validate(el.value));
@@ -248,33 +608,50 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (!isFormValid) {
         formAlert.className = "form-alert form-alert--error";
-        formAlert.textContent = "Por favor corrige los campos marcados en rojo antes de continuar.";
+        formAlert.textContent = "Por favor verifica tu carrito y corrige los campos marcados en rojo.";
         formAlert.style.display = "block";
         if (firstInvalidField) firstInvalidField.scrollIntoView({ behavior: "smooth", block: "center" });
         return;
       }
 
+      const cart = getCart();
+      const confirmedTotal = getCartTotal(cart);
       const clientName = fields.nombre.el.value.trim();
-      const selectedItems = Array.from(articleCheckboxes)
-        .filter((cb) => cb.checked)
-        .map((cb) => cb.value)
-        .join(", ");
+      const clientEmail = fields.correo.el.value.trim();
+      const deliverySelect = fields.metodo_entrega.el;
+      const deliveryText = deliverySelect.options[deliverySelect.selectedIndex].text;
+
+      // Expandir artículos según cantidad para que el Trigger de Supabase descuente cada unidad
+      const expandedNames = [];
+      cart.forEach((item) => {
+        for (let i = 0; i < item.qty; i++) {
+          expandedNames.push(item.name);
+        }
+      });
+      const selectedItems = expandedNames.join(", ");
+
+      const itemsDetailList = cart.map((item) => ({
+        name: `${item.name} (x${item.qty})`,
+        price: formatMXN(item.price * item.qty),
+      }));
 
       const isOxxo = Boolean(oxxoReferenceEl);
+      const generatedRef = isOxxo ? generateOxxoReference() : null;
       const rawCard = cardNumberInput ? cardNumberInput.value.replace(/\s+/g, "") : "";
+      const last4Digits = !isOxxo && rawCard ? rawCard.slice(-4) : null;
 
       const payload = {
         cliente_nombre: clientName,
-        correo: fields.correo.el.value.trim(),
+        correo: clientEmail,
         telefono: fields.telefono.el.value.replace(/\s+/g, ""),
         articulos: selectedItems,
         plataforma: fields.plataforma.el.value,
-        metodo_entrega: fields.metodo_entrega.el.value,
+        metodo_entrega: deliverySelect.value,
         comentarios: fields.comentarios.el.value.trim(),
         metodo_pago: isOxxo ? "OXXO" : "Tarjeta",
-        referencia_oxxo: isOxxo ? oxxoReferenceEl.textContent : null,
-        ultimos_digitos_tarjeta: !isOxxo && rawCard ? rawCard.slice(-4) : null,
-        total: currentTotal,
+        referencia_oxxo: generatedRef,
+        ultimos_digitos_tarjeta: last4Digits,
+        total: confirmedTotal,
       };
 
       const originalBtnText = submitBtn ? submitBtn.textContent : "";
@@ -284,90 +661,94 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       try {
-        const response = await fetch(`${SUPABASE_URL}/rest/v1/ordenes`, {
+        let response = await fetch(`${SUPABASE_URL}/rest/v1/ordenes`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             apikey: SUPABASE_ANON_KEY,
             Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-            Prefer: "return=minimal",
+            Prefer: "return=representation",
           },
           body: JSON.stringify(payload),
         });
 
-        if (!response.ok) {
-          throw new Error(`Error HTTP ${response.status}`);
+        let orderId = Math.floor(1000 + Math.random() * 9000);
+
+        if (response.ok) {
+          const insertedRows = await response.json();
+          if (insertedRows && insertedRows[0] && insertedRows[0].id) {
+            orderId = insertedRows[0].id;
+          }
+        } else {
+          response = await fetch(`${SUPABASE_URL}/rest/v1/ordenes`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              apikey: SUPABASE_ANON_KEY,
+              Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+              Prefer: "return=minimal",
+            },
+            body: JSON.stringify(payload),
+          });
+          if (!response.ok) throw new Error(`Error HTTP ${response.status}`);
         }
+
+        const nowStr = new Date().toLocaleString("es-MX", {
+          dateStyle: "medium",
+          timeStyle: "short",
+        });
 
         formAlert.className = "form-alert form-alert--success";
         formAlert.textContent = isOxxo
-          ? `¡Orden OXXO guardada en base de datos para ${clientName}! Presenta el código de barras (${oxxoReferenceEl.textContent}) en caja.`
-          : `¡Pago con tarjeta aprobado y registrado, ${clientName}! Tu compra en Pixel Games ha sido confirmada.`;
+          ? `¡Orden OXXO #${orderId} generada para ${clientName}! Tu ticket con código de barras está listo abajo.`
+          : `¡Pago con tarjeta aprobado (Orden #${orderId}), ${clientName}! Tu comprobante está listo abajo.`;
         formAlert.style.display = "block";
 
+        if (isOxxo) {
+          renderOxxoBarcode(generatedRef);
+          startOxxoCountdown();
+        }
+
+        showDownloadableReceipt({
+          isOxxo: isOxxo,
+          rawReference: generatedRef,
+          statusText: isOxxo ? "PENDIENTE DE PAGO OXXO" : "PAGO APROBADO",
+          folio: `#PG-${String(orderId).padStart(4, "0")}`,
+          date: nowStr,
+          client: clientName,
+          email: clientEmail,
+          delivery: deliveryText,
+          method: isOxxo ? "Efectivo en Tiendas OXXO" : "Tarjeta Crédito / Débito",
+          paymentDetailText: isOxxo
+            ? `Referencia OXXO: ${generatedRef}`
+            : `Tarjeta terminación: •••• •••• •••• ${last4Digits}`,
+          items: itemsDetailList,
+          totalFormatted: `$${formatMXN(confirmedTotal)} MXN`,
+        });
+
+        // Vaciar carrito tras confirmar compra
+        saveCart([]);
+        renderAllCartViews();
+
         quoteForm.reset();
-        updateArticlesTotal();
-        generateOxxoTicket();
         Object.values(fields).forEach(({ el }) => {
           if (el) el.classList.remove("input-valid", "input-error");
         });
+
+        const receiptEl = document.getElementById("receipt-container");
+        if (receiptEl) receiptEl.scrollIntoView({ behavior: "smooth", block: "center" });
       } catch (error) {
         console.error("Error al guardar en Supabase:", error);
         formAlert.className = "form-alert form-alert--error";
         formAlert.textContent = "Hubo un problema al conectar con la base de datos. Revisa la consola (F12).";
         formAlert.style.display = "block";
+        formAlert.scrollIntoView({ behavior: "smooth", block: "center" });
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
           submitBtn.textContent = originalBtnText;
         }
-        formAlert.scrollIntoView({ behavior: "smooth", block: "center" });
       }
     });
   }
-});
-
-// =======================================================
-// TEMPORIZADOR DE PAGO OXXO (CUENTA REGRESIVA EN VIVO)
-// =======================================================
-document.addEventListener("DOMContentLoaded", () => {
-  const timerEl = document.getElementById("oxxo-timer");
-  if (!timerEl) return;
-
-  // 67 horas, 59 minutos y 50 segundos expresados en segundos totales
-  const DURACION_SEGUNDOS = (67 * 3600) + (59 * 60) + 50;
-  const STORAGE_KEY = "pixel_games_oxxo_deadline";
-
-  let fechaLimite = localStorage.getItem(STORAGE_KEY);
-  if (!fechaLimite || Number(fechaLimite) <= Date.now()) {
-    fechaLimite = Date.now() + DURACION_SEGUNDOS * 1000;
-    localStorage.setItem(STORAGE_KEY, fechaLimite);
-  } else {
-    fechaLimite = Number(fechaLimite);
-  }
-
-  function actualizarReloj() {
-    const restanteMs = fechaLimite - Date.now();
-
-    if (restanteMs <= 0) {
-      timerEl.textContent = "00:00:00";
-      const submitBtn = document.querySelector(".quote-form .btn-primary");
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = "Tiempo de pago expirado";
-      }
-      clearInterval(intervalo);
-      return;
-    }
-
-    const totalSegundos = Math.floor(restanteMs / 1000);
-    const horas = String(Math.floor(totalSegundos / 3600)).padStart(2, "0");
-    const minutos = String(Math.floor((totalSegundos % 3600) / 60)).padStart(2, "0");
-    const segundos = String(totalSegundos % 60).padStart(2, "0");
-
-    timerEl.textContent = `${horas}:${minutos}:${segundos}`;
-  }
-
-  actualizarReloj();
-  const intervalo = setInterval(actualizarReloj, 1000);
 });

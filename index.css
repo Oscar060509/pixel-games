@@ -26,7 +26,7 @@ body::before {
   letter-spacing: 0.02em;
 }
 
-/* ENCABEZADO / NAVBAR MINIMALISTA */
+/* ENCABEZADO */
 .site-header {
   display: flex;
   justify-content: space-between;
@@ -80,7 +80,7 @@ body::before {
   border-bottom: 1.5px solid #111111;
 }
 
-/* BOTÓN HAMBURGUESA (OCULTO EN ESCRITORIO) */
+/* Menu HAMBURGUESA (OCULTO EN ESCRITORIO) */
 .menu-toggle {
   display: none;
   flex-direction: column;
@@ -261,7 +261,7 @@ main {
   line-height: 1.55;
 }
 
-/* FOOTER OSCURO MINIMALISTA */
+/* FOOTER OSCURO */
 .site-footer {
   background-color: #2B2B2B;
   color: #EAEAEA;
